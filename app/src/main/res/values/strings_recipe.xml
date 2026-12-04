@@ -1,4 +1,62 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- [A] Chuỗi riêng của phần Công thức / Đi chợ. Tiền tố: recipe_, shop_ -->
+    <string name="recipe_title">Công thức</string>
+    <string name="recipe_subtitle">Một ngày thật ngon đang chờ bạn</string>
+    <string name="recipe_search_hint">Tìm công thức...</string>
+    <string name="recipe_category_all">Tất cả</string>
+
+    <string name="recipe_hero_title">Hôm nay, mình nấu gì?</string>
+    <string name="recipe_hero_body">Tận dụng nguyên liệu sẵn có,\nchuẩn bị bữa ngon cho cả nhà.</string>
+    <string name="recipe_hero_link">Tìm theo nguyên liệu →</string>
+
+    <string name="recipe_difficulty_easy">Dễ</string>
+    <string name="recipe_difficulty_medium">Vừa</string>
+    <string name="recipe_difficulty_hard">Khó</string>
+
+    <!-- Định dạng: %1$d = số -->
+    <string name="recipe_minutes_format">%1$d phút</string>
+    <string name="recipe_servings_format">%1$d người</string>
+    <string name="recipe_time_servings_format">%1$d phút · %2$d người</string>
+    <string name="recipe_section_format">Sổ tay công thức · %1$d món</string>
+
+    <string name="recipe_empty">Không tìm thấy công thức phù hợp</string>
+    <string name="recipe_coming_soon">Tính năng này sẽ có ở bước tiếp theo</string>
+
+    <string name="recipe_cd_favorite">Yêu thích</string>
+    <string name="recipe_cd_search">Tìm kiếm</string>
+    <string name="recipe_cd_filter">Bộ lọc</string>
+    <string name="recipe_cd_add">Thêm công thức</string>
+    <string name="recipe_cd_image">Ảnh món ăn</string>
+
+    <!-- ===== A-03: màn hình Chi tiết công thức ===== -->
+    <string name="recipe_detail_title">Chi tiết công thức</string>
+    <string name="recipe_servings_label">Khẩu phần</string>
+    <string name="recipe_servings_hint">Số lượng nguyên liệu tự điều chỉnh</string>
+    <string name="recipe_ingredients_title">Nguyên liệu</string>
+    <string name="recipe_steps_title">Các bước thực hiện</string>
+    <string name="recipe_add_to_meal">Thêm vào thực đơn</string>
+    <string name="recipe_uncategorized">Chưa phân loại</string>
+
+    <string name="recipe_quantity_format">%1$s %2$s</string>
+    <string name="recipe_step_format">%1$d. %2$s</string>
+
+    <string name="recipe_menu_add_favorite">Thêm vào yêu thích</string>
+    <string name="recipe_menu_remove_favorite">Bỏ khỏi yêu thích</string>
+    <string name="recipe_menu_edit">Sửa công thức</string>
+    <string name="recipe_menu_delete">Xóa công thức</string>
+    <string name="recipe_favorite_added">Đã thêm vào yêu thích</string>
+    <string name="recipe_favorite_removed">Đã bỏ khỏi yêu thích</string>
+
+    <string name="recipe_delete_title">Xóa công thức này?</string>
+    <string name="recipe_delete_message">Các bước và bữa ăn trong thực đơn liên quan cũng sẽ bị xóa.</string>
+    <string name="recipe_delete_confirm">Xóa</string>
+    <string name="recipe_cancel">Hủy</string>
+    <string name="recipe_deleted">Đã xóa công thức</string>
+    <string name="recipe_not_found">Không tìm thấy công thức</string>
+
+    <string name="recipe_cd_back">Quay lại</string>
+    <string name="recipe_cd_menu">Tùy chọn</string>
+    <string name="recipe_cd_servings_minus">Giảm khẩu phần</string>
+    <string name="recipe_cd_servings_plus">Tăng khẩu phần</string>
 </resources>

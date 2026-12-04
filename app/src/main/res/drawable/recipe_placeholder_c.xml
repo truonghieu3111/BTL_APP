@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ảnh tạm C: nền đào, đĩa cam đỏ (Canh - Súp) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <path
+        android:fillColor="#F2DCCB"
+        android:pathData="M0,0h96v96h-96z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M48,48m-34,0a34,34 0 1,0 68,0a34,34 0 1,0 -68,0" />
+    <path
+        android:fillColor="#D9703F"
+        android:pathData="M48,48m-24,0a24,24 0 1,0 48,0a24,24 0 1,0 -48,0" />
+    <path
+        android:fillColor="#F7E6B8"
+        android:pathData="M40,38m-6,0a6,4 0 1,0 12,0a6,4 0 1,0 -12,0 M58,48m-6,0a6,4 0 1,0 12,0a6,4 0 1,0 -12,0 M46,58m-6,0a6,4 0 1,0 12,0a6,4 0 1,0 -12,0" />
+    <path
+        android:fillColor="#5E8C4F"
+        android:pathData="M59,36m-5,0a5,3.5 0 1,0 10,0a5,3.5 0 1,0 -10,0 M36,52m-5,0a5,3.5 0 1,0 10,0a5,3.5 0 1,0 -10,0 M56,60m-5,0a5,3.5 0 1,0 10,0a5,3.5 0 1,0 -10,0" />
+</vector>
