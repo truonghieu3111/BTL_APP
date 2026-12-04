@@ -1,22 +1,301 @@
 package com.example.cookbook.ui.recipe;
 
+import android.content.Intent;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
+import android.view.LayoutInflater;
+import android.view.Menu;
+import android.view.View;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.PopupMenu;
+import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 
+import com.bumptech.glide.Glide;
 import com.example.cookbook.R;
+import com.example.cookbook.database.IngredientDAO;
+import com.example.cookbook.database.RecipeDAO;
+import com.example.cookbook.database.StepDAO;
+import com.example.cookbook.model.Recipe;
+import com.example.cookbook.model.RecipeIngredient;
+import com.example.cookbook.model.Step;
+import com.example.cookbook.utils.ImageUtils;
+import com.example.cookbook.utils.ServingConverter;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-/**
- * [A] RecipeDetailActivity
- */
+import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
+
+/** [A] Chi tiết công thức: ảnh, thông tin, khẩu phần, nguyên liệu, các bước. */
 public class RecipeDetailActivity extends AppCompatActivity {
 
     public static final String EXTRA_RECIPE_ID = "recipe_id";
+
+    private static final int MIN_SERVINGS = 1;
+    private static final int MAX_SERVINGS = 50;
+
+    private static final int MENU_FAVORITE = 1;
+    private static final int MENU_EDIT = 2;
+    private static final int MENU_DELETE = 3;
+
+    private RecipeDAO recipeDAO;
+    private IngredientDAO ingredientDAO;
+    private StepDAO stepDAO;
+
+    private long recipeId;
+    private Recipe recipe;
+    private List<RecipeIngredient> ingredients = new ArrayList<>();
+
+    /** Khẩu phần gốc của công thức, và khẩu phần người dùng đang chọn bằng nút - / +. */
+    private int baseServings;
+    private int currentServings;
+
+    private ImageView ivHero;
+    private TextView tvTitle;
+    private TextView tvChipCategory;
+    private TextView tvChipTime;
+    private TextView tvChipDifficulty;
+    private TextView tvServingsCount;
+    private TextView btnServingsMinus;
+    private TextView btnServingsPlus;
+    private LinearLayout llIngredients;
+    private LinearLayout llSteps;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_recipe_detail);
-        // TODO(A): cài đặt
+
+        // Chừa chỗ cho thanh trạng thái và thanh điều hướng của hệ thống
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.detail_root), (v, windowInsets) -> {
+            Insets bars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars());
+            v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+            return windowInsets;
+        });
+
+        recipeId = getIntent().getLongExtra(EXTRA_RECIPE_ID, -1);
+        if (recipeId < 0) {
+            finish();
+            return;
+        }
+
+        recipeDAO = new RecipeDAO(this);
+        ingredientDAO = new IngredientDAO(this);
+        stepDAO = new StepDAO(this);
+
+        bindViews();
+        setupClickListeners();
+    }
+
+    /** Nạp lại dữ liệu mỗi khi quay về (ví dụ sau khi sửa công thức). */
+    @Override
+    protected void onResume() {
+        super.onResume();
+        loadRecipe();
+    }
+
+    private void bindViews() {
+        ivHero = findViewById(R.id.iv_hero);
+        tvTitle = findViewById(R.id.tv_title);
+        tvChipCategory = findViewById(R.id.tv_chip_category);
+        tvChipTime = findViewById(R.id.tv_chip_time);
+        tvChipDifficulty = findViewById(R.id.tv_chip_difficulty);
+        tvServingsCount = findViewById(R.id.tv_servings_count);
+        btnServingsMinus = findViewById(R.id.btn_servings_minus);
+        btnServingsPlus = findViewById(R.id.btn_servings_plus);
+        llIngredients = findViewById(R.id.ll_ingredients);
+        llSteps = findViewById(R.id.ll_steps);
+    }
+
+    private void setupClickListeners() {
+        findViewById(R.id.btn_back).setOnClickListener(v -> finish());
+        findViewById(R.id.btn_menu).setOnClickListener(this::showMenu);
+        btnServingsMinus.setOnClickListener(v -> changeServings(-1));
+        btnServingsPlus.setOnClickListener(v -> changeServings(1));
+
+        // TODO(A): bước A-14 mở màn hình chọn ngày và bữa ăn (phần của B) rồi gọi MealPlanDAO.insert
+        findViewById(R.id.btn_add_to_meal).setOnClickListener(v ->
+                Toast.makeText(this, R.string.recipe_coming_soon, Toast.LENGTH_SHORT).show());
+    }
+
+    // ------------------------------------------------------------ Tải và hiển thị
+
+    private void loadRecipe() {
+        recipe = recipeDAO.getById(recipeId);
+        if (recipe == null) {
+            Toast.makeText(this, R.string.recipe_not_found, Toast.LENGTH_SHORT).show();
+            finish();
+            return;
+        }
+        ingredients = ingredientDAO.getByRecipe(recipeId);
+        List<Step> steps = stepDAO.getByRecipe(recipeId);
+
+        // Lần đầu (hoặc khi công thức vừa được sửa khẩu phần): đặt lại khẩu phần đang chọn
+        int newBase = Math.max(1, recipe.getServings());
+        if (newBase != baseServings) {
+            baseServings = newBase;
+            currentServings = newBase;
+        }
+
+        bindHeader();
+        updateServingsUi();
+        renderIngredients();
+        renderSteps(steps);
+    }
+
+    private void bindHeader() {
+        tvTitle.setText(recipe.getName());
+
+        String categoryName = recipe.getCategoryName();
+        tvChipCategory.setText(categoryName != null ? categoryName : getString(R.string.recipe_uncategorized));
+        tvChipTime.setText(getString(R.string.recipe_minutes_format, recipe.getCookTime()));
+        tvChipDifficulty.setText(difficultyLabel(recipe.getDifficulty()));
+
+        bindHeroImage();
+    }
+
+    /** Có ảnh thật thì phủ kín khung; chưa có thì hiện ảnh tạm ở giữa trên nền cùng màu. */
+    private void bindHeroImage() {
+        String path = recipe.getImagePath();
+        if (path != null && !path.isEmpty()) {
+            ivHero.setBackgroundResource(R.drawable.recipe_hero_image_bg);
+            ivHero.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            Glide.with(this).load(new File(path)).into(ivHero);
+        } else {
+            Glide.with(this).clear(ivHero);
+            GradientDrawable background = new GradientDrawable();
+            background.setColor(ImageUtils.placeholderBgColor(recipe.getCategoryId()));
+            background.setCornerRadius(16 * getResources().getDisplayMetrics().density);
+            ivHero.setBackground(background);
+            ivHero.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+            ivHero.setImageResource(ImageUtils.placeholderRes(recipe.getCategoryId()));
+        }
+    }
+
+    private void renderIngredients() {
+        llIngredients.removeAllViews();
+        LayoutInflater inflater = LayoutInflater.from(this);
+        for (RecipeIngredient item : ingredients) {
+            View row = inflater.inflate(R.layout.item_recipe_detail_ingredient, llIngredients, false);
+            ((TextView) row.findViewById(R.id.tv_ing_name)).setText(item.getIngredientName());
+            ((TextView) row.findViewById(R.id.tv_ing_quantity)).setText(formatQuantity(item));
+            llIngredients.addView(row);
+        }
+    }
+
+    private void renderSteps(List<Step> steps) {
+        llSteps.removeAllViews();
+        LayoutInflater inflater = LayoutInflater.from(this);
+        for (Step step : steps) {
+            TextView row = (TextView) inflater.inflate(R.layout.item_recipe_detail_step, llSteps, false);
+            row.setText(getString(R.string.recipe_step_format, step.getStepOrder(), step.getContent()));
+            llSteps.addView(row);
+        }
+    }
+
+    /** Số lượng nguyên liệu theo khẩu phần đang chọn, ví dụ "6 quả" hoặc "0,3 kg". */
+    private String formatQuantity(RecipeIngredient item) {
+        double scaled = ServingConverter.scale(item.getQuantity(), baseServings, currentServings);
+        String number = ServingConverter.formatQuantity(scaled);
+        String unit = item.getUnit();
+        if (unit == null || unit.trim().isEmpty()) {
+            return number;
+        }
+        return getString(R.string.recipe_quantity_format, number, unit);
+    }
+
+    private int difficultyLabel(int difficulty) {
+        switch (difficulty) {
+            case Recipe.DIFFICULTY_MEDIUM:
+                return R.string.recipe_difficulty_medium;
+            case Recipe.DIFFICULTY_HARD:
+                return R.string.recipe_difficulty_hard;
+            default:
+                return R.string.recipe_difficulty_easy;
+        }
+    }
+
+    // ------------------------------------------------------------ Khẩu phần
+
+    private void changeServings(int delta) {
+        int target = Math.max(MIN_SERVINGS, Math.min(MAX_SERVINGS, currentServings + delta));
+        if (target == currentServings) {
+            return;
+        }
+        currentServings = target;
+        updateServingsUi();
+        renderIngredients();
+    }
+
+    private void updateServingsUi() {
+        tvServingsCount.setText(String.valueOf(currentServings));
+        // Làm mờ nút khi đã chạm giới hạn
+        btnServingsMinus.setAlpha(currentServings <= MIN_SERVINGS ? 0.35f : 1f);
+        btnServingsPlus.setAlpha(currentServings >= MAX_SERVINGS ? 0.35f : 1f);
+    }
+
+    // ------------------------------------------------------------ Menu "···"
+
+    private void showMenu(View anchor) {
+        PopupMenu popup = new PopupMenu(this, anchor);
+        Menu menu = popup.getMenu();
+        menu.add(0, MENU_FAVORITE, 0, recipe.isFavorite()
+                ? R.string.recipe_menu_remove_favorite : R.string.recipe_menu_add_favorite);
+        menu.add(0, MENU_EDIT, 1, R.string.recipe_menu_edit);
+        menu.add(0, MENU_DELETE, 2, R.string.recipe_menu_delete);
+        popup.setOnMenuItemClickListener(item -> {
+            switch (item.getItemId()) {
+                case MENU_FAVORITE:
+                    toggleFavorite();
+                    return true;
+                case MENU_EDIT:
+                    openEditor();
+                    return true;
+                case MENU_DELETE:
+                    confirmDelete();
+                    return true;
+                default:
+                    return false;
+            }
+        });
+        popup.show();
+    }
+
+    private void toggleFavorite() {
+        boolean newValue = !recipe.isFavorite();
+        if (recipeDAO.setFavorite(recipeId, newValue)) {
+            recipe.setFavorite(newValue);
+            Toast.makeText(this, newValue ? R.string.recipe_favorite_added : R.string.recipe_favorite_removed,
+                    Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void openEditor() {
+        Intent intent = new Intent(this, RecipeEditActivity.class);
+        intent.putExtra(RecipeEditActivity.EXTRA_RECIPE_ID, recipeId);
+        startActivity(intent);
+    }
+
+    private void confirmDelete() {
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.recipe_delete_title)
+                .setMessage(R.string.recipe_delete_message)
+                .setNegativeButton(R.string.recipe_cancel, null)
+                .setPositiveButton(R.string.recipe_delete_confirm, (dialog, which) -> deleteRecipe())
+                .show();
+    }
+
+    private void deleteRecipe() {
+        if (recipeDAO.delete(recipeId)) {
+            Toast.makeText(this, R.string.recipe_deleted, Toast.LENGTH_SHORT).show();
+            finish();
+        }
     }
 }
