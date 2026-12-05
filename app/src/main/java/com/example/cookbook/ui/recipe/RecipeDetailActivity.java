@@ -293,7 +293,9 @@ public class RecipeDetailActivity extends AppCompatActivity {
     }
 
     private void deleteRecipe() {
+        String imagePath = recipe.getImagePath();
         if (recipeDAO.delete(recipeId)) {
+            ImageUtils.deleteFile(imagePath);   // xóa luôn file ảnh trong bộ nhớ trong
             Toast.makeText(this, R.string.recipe_deleted, Toast.LENGTH_SHORT).show();
             finish();
         }

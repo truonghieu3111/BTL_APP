@@ -1,10 +1,11 @@
 package com.example.cookbook.utils;
 
+import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.util.Locale;
 
-/** [A] Quy đổi số lượng nguyên liệu theo khẩu phần và định dạng số để hiển thị. */
+/** [A] Quy đổi số lượng nguyên liệu theo khẩu phần và định dạng số. */
 public final class ServingConverter {
 
     private ServingConverter() {
@@ -26,5 +27,13 @@ public final class ServingConverter {
         DecimalFormat format = new DecimalFormat("#,##0.##",
                 DecimalFormatSymbols.getInstance(Locale.forLanguageTag("vi-VN")));
         return format.format(value);
+    }
+
+    /**
+     * Chuỗi để điền vào ô nhập khi sửa công thức: 4.0 -> "4", 0.2 -> "0.2", 1500 -> "1500".
+     * Không dùng dấu phân cách hàng nghìn để đọc ngược lại không bị nhầm.
+     */
+    public static String toInputString(double value) {
+        return BigDecimal.valueOf(value).stripTrailingZeros().toPlainString();
     }
 }
