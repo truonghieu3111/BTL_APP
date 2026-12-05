@@ -59,4 +59,69 @@
     <string name="recipe_cd_menu">Tùy chọn</string>
     <string name="recipe_cd_servings_minus">Giảm khẩu phần</string>
     <string name="recipe_cd_servings_plus">Tăng khẩu phần</string>
+
+
+    <!-- ===== A-04 / A-05 / A-06: form Thêm - Sửa công thức ===== -->
+    <string name="recipe_add_title">Thêm công thức</string>
+    <string name="recipe_edit_title">Sửa công thức</string>
+    <string name="recipe_save">Lưu</string>
+    <string name="recipe_save_full">Lưu công thức</string>
+    <string name="recipe_saved">Đã lưu công thức</string>
+    <string name="recipe_save_error">Không lưu được, vui lòng thử lại</string>
+    <string name="recipe_check_errors">Vui lòng kiểm tra lại các ô báo đỏ</string>
+
+    <string name="recipe_add_photo">Thêm ảnh món ăn</string>
+    <string name="recipe_photo_error">Không thể nạp ảnh này, hãy chọn ảnh khác</string>
+    <string name="recipe_cd_remove_photo">Xóa ảnh</string>
+
+    <string name="recipe_field_name">Tên món</string>
+    <string name="recipe_field_name_hint">Nhập tên món...</string>
+    <string name="recipe_field_description">Mô tả</string>
+    <string name="recipe_field_description_hint">Mô tả ngắn gọn về món ăn</string>
+    <string name="recipe_field_category">Danh mục</string>
+    <string name="recipe_category_pick">Chọn danh mục</string>
+    <string name="recipe_field_cook_time">Thời gian nấu (phút)</string>
+    <string name="recipe_field_cook_time_hint">Ví dụ: 15</string>
+    <string name="recipe_field_servings">Khẩu phần (người)</string>
+    <string name="recipe_field_servings_hint">Ví dụ: 2</string>
+
+    <string name="recipe_ingredient_row_label">Nguyên liệu %1$d</string>
+    <string name="recipe_ingredient_name_hint">Tên nguyên liệu</string>
+    <string name="recipe_ingredient_quantity_hint">Số lượng</string>
+    <string name="recipe_ingredient_unit_hint">Đơn vị</string>
+    <string name="recipe_add_ingredient">+ Thêm nguyên liệu</string>
+
+    <string name="recipe_step_row_label">Bước %1$d</string>
+    <string name="recipe_step_content_hint">Mô tả bước thực hiện</string>
+    <string name="recipe_step_timer_hint">Hẹn giờ (phút), có thể bỏ trống</string>
+    <string name="recipe_add_step">+ Thêm bước</string>
+
+    <string name="recipe_cd_delete_row">Xóa dòng này</string>
+
+    <string name="recipe_error_name">Vui lòng nhập tên món</string>
+    <string name="recipe_error_cook_time">Thời gian nấu từ 1 đến 1000 phút</string>
+    <string name="recipe_error_servings">Khẩu phần từ 1 đến 50 người</string>
+    <string name="recipe_error_ing_none">Thêm ít nhất 1 nguyên liệu</string>
+    <string name="recipe_error_ing_name">Vui lòng nhập tên nguyên liệu</string>
+    <string name="recipe_error_ing_quantity">Nhập số lượng lớn hơn 0</string>
+    <string name="recipe_error_ing_duplicate">Nguyên liệu này đã có trong công thức</string>
+    <string name="recipe_error_step_content">Vui lòng nhập nội dung bước</string>
+    <string name="recipe_error_step_timer">Hẹn giờ từ 0 đến 600 phút</string>
+
+    <string-array name="recipe_units">
+        <item>g</item>
+        <item>kg</item>
+        <item>ml</item>
+        <item>l</item>
+        <item>quả</item>
+        <item>củ</item>
+        <item>cây</item>
+        <item>nhánh</item>
+        <item>miếng</item>
+        <item>viên</item>
+        <item>lát</item>
+        <item>chén</item>
+        <item>muỗng canh</item>
+        <item>muỗng cà phê</item>
+    </string-array>
 </resources>

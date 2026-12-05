@@ -15,7 +15,11 @@
         <!-- [A] -->
         <activity android:name=".ui.SplashActivity" android:exported="false" />
         <activity android:name=".ui.recipe.RecipeDetailActivity" android:exported="false" />
-        <activity android:name=".ui.recipe.RecipeEditActivity" android:exported="false" />
+        <activity
+            android:name=".ui.recipe.RecipeEditActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.recipe.CategoryManageActivity" android:exported="false" />
         <activity android:name=".ui.recipe.FindByIngredientActivity" android:exported="false" />
 
