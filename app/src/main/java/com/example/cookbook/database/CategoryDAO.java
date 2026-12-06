@@ -8,6 +8,7 @@ import com.example.cookbook.model.Category;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /** [A] Truy cập bảng Category. */
 public class CategoryDAO {
@@ -41,6 +42,21 @@ public class CategoryDAO {
             }
         }
         return result;
+    }
+
+    /**
+     * Đã có danh mục trùng tên chưa (không phân biệt hoa thường, kể cả chữ có dấu như Đ/đ)?
+     * Khi đổi tên, truyền id của chính danh mục đó vào excludeId để không tự báo trùng với mình.
+     */
+    public boolean nameExists(String name, long excludeId) {
+        String wanted = name.trim().toLowerCase(Locale.ROOT);
+        for (Category category : getAll()) {
+            if (category.getId() != excludeId
+                    && category.getName().trim().toLowerCase(Locale.ROOT).equals(wanted)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Trả về id mới, hoặc -1 nếu tên bị trùng. */

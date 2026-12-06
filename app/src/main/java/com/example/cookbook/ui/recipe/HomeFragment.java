@@ -2,20 +2,19 @@ package com.example.cookbook.ui.recipe;
 
 import android.content.Context;
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.os.Bundle;
-import android.text.Editable;
-import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
+import androidx.core.widget.ImageViewCompat;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -26,12 +25,16 @@ import com.example.cookbook.database.CategoryDAO;
 import com.example.cookbook.database.RecipeDAO;
 import com.example.cookbook.model.Category;
 import com.example.cookbook.model.Recipe;
+import com.example.cookbook.utils.KeyboardUtils;
+import com.example.cookbook.utils.SimpleTextWatcher;
+import com.google.android.material.bottomsheet.BottomSheetBehavior;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 
 import java.util.List;
 
-/** [A] Trang chủ (tab Công thức): danh sách, tìm kiếm, lọc theo danh mục. */
+/** [A] Trang chủ (tab Công thức): danh sách, tìm kiếm, lọc theo danh mục, độ khó, thời gian nấu. */
 public class HomeFragment extends Fragment {
 
     private RecipeDAO recipeDAO;
@@ -40,11 +43,17 @@ public class HomeFragment extends Fragment {
 
     private EditText etSearch;
     private ChipGroup chipGroup;
+    private ImageView btnFilter;
     private TextView tvSectionTitle;
     private TextView tvEmpty;
 
-    /** 0 = tất cả danh mục. */
+    /** Các điều kiện lọc đang áp dụng. 0 = không lọc. */
     private long selectedCategoryId = 0;
+    private int filterDifficulty = 0;
+    private int filterMaxCookTime = 0;
+
+    /** Dấu vết danh sách danh mục lần dựng chip gần nhất, để biết khi nào cần dựng lại. */
+    private String categorySignature;
 
     @Nullable
     @Override
@@ -62,19 +71,21 @@ public class HomeFragment extends Fragment {
 
         etSearch = view.findViewById(R.id.et_search);
         chipGroup = view.findViewById(R.id.chip_group_category);
+        btnFilter = view.findViewById(R.id.btn_filter);
         tvSectionTitle = view.findViewById(R.id.tv_section_title);
         tvEmpty = view.findViewById(R.id.tv_empty);
 
         setupRecyclerView(view);
-        buildCategoryChips();
         setupSearch();
         setupClickListeners(view);
+        updateFilterButton();
     }
 
-    /** Nạp lại danh sách mỗi khi quay về màn hình này (sau khi thêm/sửa/xóa công thức). */
+    /** Quay lại màn hình này (sau khi thêm/sửa công thức hay đổi danh mục) thì nạp lại. */
     @Override
     public void onResume() {
         super.onResume();
+        refreshCategoryChipsIfChanged();
         loadRecipes();
     }
 
@@ -91,14 +102,40 @@ public class HomeFragment extends Fragment {
         rv.setAdapter(adapter);
     }
 
-    /** Chip "Tất cả" + mỗi danh mục trong CSDL một chip. */
-    private void buildCategoryChips() {
-        chipGroup.removeAllViews();
-        addChip(getString(R.string.recipe_category_all), 0, true);
-        for (Category category : categoryDAO.getAll()) {
-            addChip(category.getName(), category.getId(), false);
+    /**
+     * Chỉ dựng lại chip khi danh sách danh mục thật sự đổi (thêm, đổi tên, xóa ở màn hình Danh mục).
+     * Nếu danh mục đang lọc đã bị xóa thì quay về "Tất cả".
+     */
+    private void refreshCategoryChipsIfChanged() {
+        List<Category> categories = categoryDAO.getAll();
+        StringBuilder signature = new StringBuilder();
+        boolean selectedStillExists = selectedCategoryId == 0;
+        for (Category category : categories) {
+            signature.append(category.getId()).append(':').append(category.getName()).append(';');
+            if (category.getId() == selectedCategoryId) {
+                selectedStillExists = true;
+            }
         }
-        // Gắn listener SAU khi thêm chip để việc chọn sẵn "Tất cả" không kích hoạt tải dữ liệu
+        String newSignature = signature.toString();
+        if (newSignature.equals(categorySignature)) {
+            return;
+        }
+        categorySignature = newSignature;
+        if (!selectedStillExists) {
+            selectedCategoryId = 0;
+        }
+        buildCategoryChips(categories);
+    }
+
+    /** Chip "Tất cả" + mỗi danh mục trong CSDL một chip. */
+    private void buildCategoryChips(List<Category> categories) {
+        chipGroup.setOnCheckedStateChangeListener(null);
+        chipGroup.removeAllViews();
+        addChip(getString(R.string.recipe_category_all), 0, selectedCategoryId == 0);
+        for (Category category : categories) {
+            addChip(category.getName(), category.getId(), category.getId() == selectedCategoryId);
+        }
+        // Gắn listener SAU khi thêm chip để việc chọn sẵn chip không kích hoạt tải dữ liệu
         chipGroup.setOnCheckedStateChangeListener((group, checkedIds) -> {
             if (checkedIds.isEmpty()) {
                 return;
@@ -127,18 +164,10 @@ public class HomeFragment extends Fragment {
     }
 
     private void setupSearch() {
-        etSearch.addTextChangedListener(new TextWatcher() {
+        etSearch.addTextChangedListener(new SimpleTextWatcher() {
             @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-            }
-
-            @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            public void onTextEdited(String text) {
                 loadRecipes();
-            }
-
-            @Override
-            public void afterTextChanged(Editable s) {
             }
         });
     }
@@ -153,34 +182,122 @@ public class HomeFragment extends Fragment {
                 startActivity(new Intent(requireContext(), FindByIngredientActivity.class)));
 
         // Icon kính lúp ở thanh tiêu đề: đưa con trỏ vào ô tìm kiếm và mở bàn phím
-        root.findViewById(R.id.btn_search).setOnClickListener(v -> focusSearchField());
+        root.findViewById(R.id.btn_search).setOnClickListener(v -> KeyboardUtils.focusAndShow(etSearch));
 
         // TODO(A): mở màn hình Yêu thích (làm ở bước A-11)
-        root.findViewById(R.id.btn_open_favorites).setOnClickListener(v -> showComingSoon());
+        root.findViewById(R.id.btn_open_favorites).setOnClickListener(v -> { });
 
-        // TODO(A): mở bottom sheet lọc độ khó và thời gian nấu (làm ở bước A-08)
-        root.findViewById(R.id.btn_filter).setOnClickListener(v -> showComingSoon());
+        // Bộ lọc độ khó và thời gian nấu
+        btnFilter.setOnClickListener(v -> showFilterSheet());
+
+        // TẠM THỜI (A-07): nhấn giữ tiêu đề "Công thức" để mở Quản lý danh mục.
+        // Theo thiết kế, lối vào chính thức nằm ở Cài đặt > Quản lý danh mục (phần của B).
+        // Khi B đã nối xong thì xóa đoạn này (xem hướng dẫn ghép A-09).
+        root.findViewById(R.id.tv_home_title).setOnLongClickListener(v -> {
+            startActivity(new Intent(requireContext(), CategoryManageActivity.class));
+            return true;
+        });
     }
 
-    private void focusSearchField() {
-        etSearch.requestFocus();
-        InputMethodManager imm = (InputMethodManager)
-                requireContext().getSystemService(Context.INPUT_METHOD_SERVICE);
-        if (imm != null) {
-            imm.showSoftInput(etSearch, InputMethodManager.SHOW_IMPLICIT);
+    // ------------------------------------------------------------ Bộ lọc (A-08)
+
+    private void showFilterSheet() {
+        BottomSheetDialog dialog = new BottomSheetDialog(requireContext());
+        View view = getLayoutInflater().inflate(R.layout.sheet_recipe_filter, null);
+        ChipGroup groupDifficulty = view.findViewById(R.id.chip_group_filter_difficulty);
+        ChipGroup groupTime = view.findViewById(R.id.chip_group_filter_time);
+
+        // Hiện sẵn các lựa chọn đang áp dụng
+        groupDifficulty.check(chipForDifficulty(filterDifficulty));
+        groupTime.check(chipForTime(filterMaxCookTime));
+
+        view.findViewById(R.id.btn_filter_reset).setOnClickListener(v -> {
+            groupDifficulty.check(R.id.chip_diff_all);
+            groupTime.check(R.id.chip_time_all);
+        });
+        view.findViewById(R.id.btn_filter_apply).setOnClickListener(v -> {
+            filterDifficulty = difficultyFromChip(groupDifficulty.getCheckedChipId());
+            filterMaxCookTime = timeFromChip(groupTime.getCheckedChipId());
+            updateFilterButton();
+            loadRecipes();
+            dialog.dismiss();
+        });
+
+        dialog.setContentView(view);
+        dialog.getBehavior().setState(BottomSheetBehavior.STATE_EXPANDED);
+        dialog.show();
+    }
+
+    private int chipForDifficulty(int difficulty) {
+        switch (difficulty) {
+            case Recipe.DIFFICULTY_EASY:
+                return R.id.chip_diff_easy;
+            case Recipe.DIFFICULTY_MEDIUM:
+                return R.id.chip_diff_medium;
+            case Recipe.DIFFICULTY_HARD:
+                return R.id.chip_diff_hard;
+            default:
+                return R.id.chip_diff_all;
         }
     }
 
-    private void showComingSoon() {
-        Toast.makeText(requireContext(), R.string.recipe_coming_soon, Toast.LENGTH_SHORT).show();
+    private int difficultyFromChip(int chipId) {
+        if (chipId == R.id.chip_diff_easy) {
+            return Recipe.DIFFICULTY_EASY;
+        }
+        if (chipId == R.id.chip_diff_medium) {
+            return Recipe.DIFFICULTY_MEDIUM;
+        }
+        if (chipId == R.id.chip_diff_hard) {
+            return Recipe.DIFFICULTY_HARD;
+        }
+        return 0;
+    }
+
+    private int chipForTime(int maxMinutes) {
+        switch (maxMinutes) {
+            case 15:
+                return R.id.chip_time_15;
+            case 30:
+                return R.id.chip_time_30;
+            case 60:
+                return R.id.chip_time_60;
+            default:
+                return R.id.chip_time_all;
+        }
+    }
+
+    private int timeFromChip(int chipId) {
+        if (chipId == R.id.chip_time_15) {
+            return 15;
+        }
+        if (chipId == R.id.chip_time_30) {
+            return 30;
+        }
+        if (chipId == R.id.chip_time_60) {
+            return 60;
+        }
+        return 0;
+    }
+
+    /** Có bộ lọc đang bật thì nút chuyển sang nền cam đậm, biểu tượng trắng để người dùng biết. */
+    private void updateFilterButton() {
+        boolean active = filterDifficulty != 0 || filterMaxCookTime != 0;
+        btnFilter.setBackgroundResource(active
+                ? R.drawable.recipe_filter_btn_active_bg : R.drawable.recipe_filter_btn_bg);
+        Context context = requireContext();
+        int tint = active ? android.R.color.white : R.color.recipe_primary;
+        ImageViewCompat.setImageTintList(btnFilter,
+                ColorStateList.valueOf(ContextCompat.getColor(context, tint)));
     }
 
     // ------------------------------------------------------------ Tải dữ liệu
 
-    /** Đọc từ khóa và danh mục đang chọn, hỏi RecipeDAO rồi cập nhật danh sách. */
+    /** Đọc từ khóa và các bộ lọc đang chọn, hỏi RecipeDAO rồi cập nhật danh sách. */
     private void loadRecipes() {
         String keyword = etSearch.getText().toString();
-        List<Recipe> recipes = recipeDAO.search(keyword, selectedCategoryId, 0, 0);
+        List<Recipe> recipes = recipeDAO.search(
+                keyword, selectedCategoryId, filterDifficulty, filterMaxCookTime);
         adapter.setItems(recipes);
         tvSectionTitle.setText(getString(R.string.recipe_section_format, recipes.size()));
         tvEmpty.setVisibility(recipes.isEmpty() ? View.VISIBLE : View.GONE);
