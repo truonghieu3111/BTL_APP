@@ -1,5 +1,6 @@
 package com.example.cookbook.database;
 
+
 import android.content.ContentValues;
 import android.content.Context;
 import android.database.Cursor;
@@ -8,6 +9,7 @@ import android.database.sqlite.SQLiteDatabase;
 import com.example.cookbook.model.Recipe;
 import com.example.cookbook.model.RecipeIngredient;
 import com.example.cookbook.model.Step;
+import com.example.cookbook.utils.VietnameseUtils;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -37,7 +39,7 @@ public class RecipeDAO {
     /**
      * Tìm kiếm và lọc kết hợp. Tham số nào không dùng thì truyền null hoặc 0.
      *
-     * @param keyword     từ khóa trong tên món
+     * @param keyword     từ khóa trong tên món, không phân biệt hoa thường và dấu ("pho" ra "Phở gà")
      * @param categoryId  lọc theo danh mục (0 = tất cả)
      * @param difficulty  lọc theo độ khó 1/2/3 (0 = tất cả)
      * @param maxCookTime thời gian nấu tối đa tính bằng phút (0 = không giới hạn)
@@ -45,10 +47,6 @@ public class RecipeDAO {
     public List<Recipe> search(String keyword, long categoryId, int difficulty, int maxCookTime) {
         StringBuilder sql = new StringBuilder(SELECT_RECIPE).append("WHERE 1 = 1 ");
         List<String> args = new ArrayList<>();
-        if (keyword != null && !keyword.trim().isEmpty()) {
-            sql.append("AND r.name LIKE ? ");
-            args.add("%" + keyword.trim() + "%");
-        }
         if (categoryId > 0) {
             sql.append("AND r.category_id = ? ");
             args.add(String.valueOf(categoryId));
@@ -62,7 +60,21 @@ public class RecipeDAO {
             args.add(String.valueOf(maxCookTime));
         }
         sql.append("ORDER BY r.id ASC");
-        return queryList(sql.toString(), args.toArray(new String[0]));
+        List<Recipe> result = queryList(sql.toString(), args.toArray(new String[0]));
+
+        // Tìm theo tên làm bằng Java vì SQLite LIKE không bỏ được dấu tiếng Việt:
+        // người dùng gõ "pho ga" vẫn tìm ra "Phở gà".
+        String needle = VietnameseUtils.normalizeForSearch(keyword);
+        if (needle.isEmpty()) {
+            return result;
+        }
+        List<Recipe> matched = new ArrayList<>();
+        for (Recipe recipe : result) {
+            if (VietnameseUtils.normalizeForSearch(recipe.getName()).contains(needle)) {
+                matched.add(recipe);
+            }
+        }
+        return matched;
     }
 
     public List<Recipe> getFavorites() {

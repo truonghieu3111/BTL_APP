@@ -124,4 +124,36 @@
         <item>muỗng canh</item>
         <item>muỗng cà phê</item>
     </string-array>
+
+
+    <!-- ===== A-07: Quản lý danh mục ===== -->
+    <string name="recipe_categories_title">Danh mục</string>
+    <string name="recipe_categories_subtitle">Sắp xếp công thức theo cách của bạn</string>
+    <string name="recipe_category_count_format">%1$d công thức</string>
+    <string name="recipe_add_category">+ Thêm danh mục</string>
+    <string name="recipe_category_empty">Chưa có danh mục nào</string>
+    <string name="recipe_category_dialog_add_title">Thêm danh mục</string>
+    <string name="recipe_category_dialog_rename_title">Đổi tên danh mục</string>
+    <string name="recipe_category_name_hint">Tên danh mục</string>
+    <string name="recipe_category_menu_rename">Đổi tên</string>
+    <string name="recipe_category_menu_delete">Xóa danh mục</string>
+    <string name="recipe_category_error_empty">Vui lòng nhập tên danh mục</string>
+    <string name="recipe_category_error_duplicate">Danh mục này đã tồn tại</string>
+    <string name="recipe_category_delete_title">Xóa danh mục “%1$s”?</string>
+    <string name="recipe_category_delete_message">Các công thức trong danh mục sẽ chuyển sang “Chưa phân loại”.</string>
+    <string name="recipe_category_added">Đã thêm danh mục</string>
+    <string name="recipe_category_renamed">Đã đổi tên danh mục</string>
+    <string name="recipe_category_deleted">Đã xóa danh mục</string>
+    <string name="recipe_cd_category_menu">Tùy chọn danh mục</string>
+
+    <!-- ===== A-08: Bộ lọc ===== -->
+    <string name="recipe_filter_title">Bộ lọc</string>
+    <string name="recipe_filter_difficulty">Độ khó</string>
+    <string name="recipe_filter_time">Thời gian nấu</string>
+    <string name="recipe_filter_any">Tất cả</string>
+    <string name="recipe_filter_time_15">≤ 15 phút</string>
+    <string name="recipe_filter_time_30">≤ 30 phút</string>
+    <string name="recipe_filter_time_60">≤ 60 phút</string>
+    <string name="recipe_filter_reset">Đặt lại</string>
+    <string name="recipe_filter_apply">Áp dụng</string>
 </resources>
