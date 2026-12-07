@@ -22,6 +22,9 @@
             android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.recipe.CategoryManageActivity" android:exported="false" />
         <activity android:name=".ui.recipe.FindByIngredientActivity" android:exported="false" />
+        <activity
+            android:name=".ui.recipe.FavoriteActivity"
+            android:exported="false" />
 
         <!-- [B] -->
         <activity android:name=".ui.pantry.PantryEditActivity" android:exported="false" />

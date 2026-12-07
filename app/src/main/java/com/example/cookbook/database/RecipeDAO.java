@@ -7,13 +7,16 @@ import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 
 import com.example.cookbook.model.Recipe;
+import com.example.cookbook.model.RecipeMatch;
 import com.example.cookbook.model.RecipeIngredient;
 import com.example.cookbook.model.Step;
 import com.example.cookbook.utils.VietnameseUtils;
 
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
-
+import java.util.Map;
 /**
  * [A] Truy cập bảng Recipe.
  * Nguyên liệu và các bước lấy qua IngredientDAO.getByRecipe() và StepDAO.getByRecipe().
@@ -184,5 +187,91 @@ public class RecipeDAO {
             }
         }
         return result;
+    }
+
+    /** Bỏ dấu yêu thích của mọi công thức. Trả về số công thức bị ảnh hưởng. */
+    public int clearFavorites() {
+        ContentValues cv = new ContentValues();
+        cv.put(Recipe.COL_IS_FAVORITE, 0);
+        return helper.getWritableDatabase().update(DatabaseHelper.T_RECIPE, cv, "is_favorite = 1", null);
+    }
+
+    /**
+     * Tìm món theo các nguyên liệu đang có.
+     *
+     * @param ingredientIds id các nguyên liệu người dùng đã chọn
+     * @param requireAll    true: món phải có ĐỦ mọi nguyên liệu đã chọn.
+     *                      false: món có ÍT NHẤT một nguyên liệu đã chọn.
+     * @return các món, xếp món khớp nhiều nguyên liệu và ít thiếu nhất lên đầu
+     */
+    public List<RecipeMatch> findByIngredients(Collection<Long> ingredientIds, boolean requireAll) {
+        List<RecipeMatch> result = new ArrayList<>();
+        if (ingredientIds == null || ingredientIds.isEmpty()) {
+            return result;
+        }
+        SQLiteDatabase db = helper.getReadableDatabase();
+        String idPlaceholders = placeholders(ingredientIds.size());
+        List<String> idArgs = new ArrayList<>();
+        for (Long id : ingredientIds) {
+            idArgs.add(String.valueOf(id));
+        }
+
+        // Mỗi món: đếm số nguyên liệu đã chọn có trong món (matched_count) và tổng nguyên liệu của món
+        StringBuilder sql = new StringBuilder("SELECT r.*, c.name AS category_name, "
+                + "(SELECT COUNT(*) FROM " + DatabaseHelper.T_RECIPE_INGREDIENT + " x WHERE x.recipe_id = r.id) AS total_count, "
+                + "COUNT(DISTINCT ri.ingredient_id) AS matched_count "
+                + "FROM " + DatabaseHelper.T_RECIPE + " r "
+                + "LEFT JOIN " + DatabaseHelper.T_CATEGORY + " c ON c.id = r.category_id "
+                + "JOIN " + DatabaseHelper.T_RECIPE_INGREDIENT + " ri ON ri.recipe_id = r.id "
+                + "WHERE ri.ingredient_id IN (" + idPlaceholders + ") "
+                + "GROUP BY r.id ");
+        if (requireAll) {
+            sql.append("HAVING matched_count = ").append(ingredientIds.size()).append(' ');
+        }
+        sql.append("ORDER BY matched_count DESC, (total_count - matched_count) ASC, r.id ASC");
+
+        try (Cursor c = db.rawQuery(sql.toString(), idArgs.toArray(new String[0]))) {
+            while (c.moveToNext()) {
+                Recipe recipe = Recipe.fromCursor(c);
+                int total = c.getInt(c.getColumnIndexOrThrow("total_count"));
+                int matched = c.getInt(c.getColumnIndexOrThrow("matched_count"));
+                result.add(new RecipeMatch(recipe, matched, total, new ArrayList<>()));
+            }
+        }
+        if (result.isEmpty()) {
+            return result;
+        }
+
+        // Tên các nguyên liệu còn thiếu của từng món (nguyên liệu của món mà người dùng chưa chọn)
+        Map<Long, RecipeMatch> byRecipeId = new HashMap<>();
+        List<String> missingArgs = new ArrayList<>();
+        for (RecipeMatch match : result) {
+            byRecipeId.put(match.getRecipe().getId(), match);
+            missingArgs.add(String.valueOf(match.getRecipe().getId()));
+        }
+        missingArgs.addAll(idArgs);
+        String missingSql = "SELECT ri.recipe_id, i.name FROM " + DatabaseHelper.T_RECIPE_INGREDIENT + " ri "
+                + "JOIN " + DatabaseHelper.T_INGREDIENT + " i ON i.id = ri.ingredient_id "
+                + "WHERE ri.recipe_id IN (" + placeholders(result.size()) + ") "
+                + "AND ri.ingredient_id NOT IN (" + idPlaceholders + ") "
+                + "ORDER BY ri.id";
+        try (Cursor c = db.rawQuery(missingSql, missingArgs.toArray(new String[0]))) {
+            while (c.moveToNext()) {
+                RecipeMatch match = byRecipeId.get(c.getLong(0));
+                if (match != null) {
+                    match.getMissingNames().add(c.getString(1));
+                }
+            }
+        }
+        return result;
+    }
+
+    /** Tạo chuỗi "?,?,?" với n dấu hỏi để dùng trong mệnh đề IN (...). */
+    private static String placeholders(int count) {
+        StringBuilder builder = new StringBuilder();
+        for (int i = 0; i < count; i++) {
+            builder.append(i == 0 ? "?" : ",?");
+        }
+        return builder.toString();
     }
 }

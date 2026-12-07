@@ -59,6 +59,8 @@
     <string name="recipe_cd_menu">Tùy chọn</string>
     <string name="recipe_cd_servings_minus">Giảm khẩu phần</string>
     <string name="recipe_cd_servings_plus">Tăng khẩu phần</string>
+    <string name="recipe_symbol_minus">−</string>
+    <string name="recipe_symbol_plus">+</string>
 
 
     <!-- ===== A-04 / A-05 / A-06: form Thêm - Sửa công thức ===== -->
@@ -156,4 +158,47 @@
     <string name="recipe_filter_time_60">≤ 60 phút</string>
     <string name="recipe_filter_reset">Đặt lại</string>
     <string name="recipe_filter_apply">Áp dụng</string>
+
+    <!-- ===== A-11: Yêu thích ===== -->
+    <string name="recipe_favorites_title">Yêu thích</string>
+    <string name="recipe_favorites_hero_title">Món ngon muốn nấu lại</string>
+    <string name="recipe_favorites_hero_body_format">Lưu những hương vị bạn yêu thích.\n%1$d công thức trong bộ sưu tập.</string>
+    <string name="recipe_favorites_empty">Bạn chưa có món yêu thích nào</string>
+    <string name="recipe_favorites_empty_hint">Mở một công thức, bấm “···” rồi chọn “Thêm vào yêu thích”.</string>
+    <string name="recipe_favorites_explore">Khám phá công thức</string>
+    <string name="recipe_favorites_menu_clear">Bỏ tất cả yêu thích</string>
+    <string name="recipe_favorites_clear_title">Bỏ tất cả khỏi yêu thích?</string>
+    <string name="recipe_favorites_clear_message">Các công thức vẫn được giữ lại, chỉ bỏ dấu yêu thích.</string>
+    <string name="recipe_favorites_cleared">Đã bỏ tất cả khỏi yêu thích</string>
+    <string name="recipe_undo">Hoàn tác</string>
+
+    <!-- ===== A-13: Tìm theo nguyên liệu ===== -->
+    <string name="recipe_find_title">Tìm theo nguyên liệu</string>
+    <string name="recipe_find_from_pantry">Lấy từ tủ lạnh</string>
+    <string name="recipe_find_hint">Chọn nguyên liệu đang có để khám phá món ngon phù hợp.</string>
+    <string name="recipe_find_label">Tìm nguyên liệu</string>
+    <string name="recipe_find_input_hint">Nhập tên nguyên liệu...</string>
+    <string name="recipe_find_mode_most">Khớp nhiều nhất</string>
+    <string name="recipe_find_mode_all">Khớp tất cả</string>
+    <string name="recipe_find_results_title">Món bạn có thể nấu</string>
+    <string name="recipe_find_empty">Chọn nguyên liệu để xem món có thể nấu</string>
+    <string name="recipe_find_no_result">Chưa có công thức nào phù hợp</string>
+    <string name="recipe_find_match_format">Có %1$d/%2$d nguyên liệu</string>
+    <string name="recipe_find_missing_format">Thiếu: %1$s</string>
+    <string name="recipe_find_not_found">Chưa có nguyên liệu “%1$s” trong sổ tay</string>
+    <string name="recipe_find_pantry_empty">Tủ lạnh đang trống hoặc nguyên liệu đã hết hạn</string>
+    <string name="recipe_find_pantry_added">Đã thêm %1$d nguyên liệu từ tủ lạnh</string>
+    <string name="recipe_find_menu_clear">Xóa nguyên liệu đã chọn</string>
+
+    <!-- ===== A-14: Thêm vào thực đơn (bottom sheet ở màn Chi tiết) ===== -->
+    <string name="recipe_addmeal_title">Thêm vào thực đơn</string>
+    <string name="recipe_addmeal_date">Ngày</string>
+    <string name="recipe_addmeal_meal">Bữa ăn</string>
+    <string name="recipe_addmeal_breakfast">Bữa sáng</string>
+    <string name="recipe_addmeal_lunch">Bữa trưa</string>
+    <string name="recipe_addmeal_dinner">Bữa tối</string>
+    <string name="recipe_addmeal_people">Số người ăn</string>
+    <string name="recipe_addmeal_pick_date">Chọn ngày</string>
+    <string name="recipe_addmeal_added_format">Đã thêm vào %1$s – %2$s</string>
+    <string name="recipe_addmeal_error">Không thêm được, vui lòng thử lại</string>
 </resources>

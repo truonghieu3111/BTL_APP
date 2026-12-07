@@ -20,16 +20,25 @@ import androidx.core.view.WindowInsetsCompat;
 import com.bumptech.glide.Glide;
 import com.example.cookbook.R;
 import com.example.cookbook.database.IngredientDAO;
+import com.example.cookbook.database.MealPlanDAO;
 import com.example.cookbook.database.RecipeDAO;
 import com.example.cookbook.database.StepDAO;
+import com.example.cookbook.model.MealPlan;
 import com.example.cookbook.model.Recipe;
 import com.example.cookbook.model.RecipeIngredient;
 import com.example.cookbook.model.Step;
+import com.example.cookbook.utils.DateUtils;
 import com.example.cookbook.utils.ImageUtils;
 import com.example.cookbook.utils.ServingConverter;
+import com.google.android.material.bottomsheet.BottomSheetBehavior;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
+import com.google.android.material.chip.ChipGroup;
+import com.google.android.material.datepicker.MaterialDatePicker;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.io.File;
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -48,6 +57,11 @@ public class RecipeDetailActivity extends AppCompatActivity {
     private RecipeDAO recipeDAO;
     private IngredientDAO ingredientDAO;
     private StepDAO stepDAO;
+    private MealPlanDAO mealPlanDAO;
+
+    /** Lựa chọn đang có trong bảng "Thêm vào thực đơn". */
+    private LocalDate mealDate;
+    private int mealPeople;
 
     private long recipeId;
     private Recipe recipe;
@@ -89,6 +103,7 @@ public class RecipeDetailActivity extends AppCompatActivity {
         recipeDAO = new RecipeDAO(this);
         ingredientDAO = new IngredientDAO(this);
         stepDAO = new StepDAO(this);
+        mealPlanDAO = new MealPlanDAO(this);
 
         bindViews();
         setupClickListeners();
@@ -120,9 +135,7 @@ public class RecipeDetailActivity extends AppCompatActivity {
         btnServingsMinus.setOnClickListener(v -> changeServings(-1));
         btnServingsPlus.setOnClickListener(v -> changeServings(1));
 
-        // TODO(A): bước A-14 mở màn hình chọn ngày và bữa ăn (phần của B) rồi gọi MealPlanDAO.insert
-        findViewById(R.id.btn_add_to_meal).setOnClickListener(v ->
-                Toast.makeText(this, R.string.recipe_coming_soon, Toast.LENGTH_SHORT).show());
+        findViewById(R.id.btn_add_to_meal).setOnClickListener(v -> showAddToMealSheet());
     }
 
     // ------------------------------------------------------------ Tải và hiển thị
@@ -241,6 +254,123 @@ public class RecipeDetailActivity extends AppCompatActivity {
         btnServingsPlus.setAlpha(currentServings >= MAX_SERVINGS ? 0.35f : 1f);
     }
 
+    // ------------------------------------------------------------ Thêm vào thực đơn (A-14)
+
+    /** Mở bảng chọn ngày, bữa ăn, số người ăn rồi ghi món này vào thực đơn. */
+    private void showAddToMealSheet() {
+        BottomSheetDialog dialog = new BottomSheetDialog(this);
+        View view = getLayoutInflater().inflate(R.layout.sheet_add_to_meal, findViewById(R.id.detail_root), false);
+        TextView tvDate = view.findViewById(R.id.tv_addmeal_date);
+        TextView tvCount = view.findViewById(R.id.tv_addmeal_count);
+        TextView btnMinus = view.findViewById(R.id.btn_addmeal_minus);
+        TextView btnPlus = view.findViewById(R.id.btn_addmeal_plus);
+        ChipGroup groupMeal = view.findViewById(R.id.chip_group_addmeal_type);
+
+        ((TextView) view.findViewById(R.id.tv_addmeal_recipe)).setText(recipe.getName());
+
+        // Giá trị ban đầu: hôm nay, bữa hợp với giờ hiện tại, số người = khẩu phần đang chọn
+        mealDate = LocalDate.now();
+        mealPeople = currentServings;
+        tvDate.setText(DateUtils.formatFull(mealDate));
+        groupMeal.check(chipForMeal(defaultMealType()));
+        updateMealPeopleUi(tvCount, btnMinus, btnPlus);
+
+        tvDate.setOnClickListener(v -> pickMealDate(tvDate));
+        btnMinus.setOnClickListener(v -> changeMealPeople(-1, tvCount, btnMinus, btnPlus));
+        btnPlus.setOnClickListener(v -> changeMealPeople(1, tvCount, btnMinus, btnPlus));
+        view.findViewById(R.id.btn_addmeal_confirm).setOnClickListener(v -> {
+            String mealType = mealTypeFromChip(groupMeal.getCheckedChipId());
+            long id = mealPlanDAO.insert(recipeId, DateUtils.toDb(mealDate), mealType, mealPeople);
+            if (id == -1) {
+                Toast.makeText(this, R.string.recipe_addmeal_error, Toast.LENGTH_SHORT).show();
+                return;
+            }
+            dialog.dismiss();
+            Toast.makeText(this, getString(R.string.recipe_addmeal_added_format,
+                            getString(mealLabel(mealType)), DateUtils.formatFull(mealDate)),
+                    Toast.LENGTH_SHORT).show();
+        });
+
+        dialog.setContentView(view);
+        dialog.getBehavior().setState(BottomSheetBehavior.STATE_EXPANDED);
+        dialog.show();
+    }
+
+    /** Hộp chọn ngày của Material. Chọn xong thì cập nhật ô ngày trong bảng. */
+    private void pickMealDate(TextView tvDate) {
+        MaterialDatePicker<Long> picker = MaterialDatePicker.Builder.datePicker()
+                .setTitleText(R.string.recipe_addmeal_pick_date)
+                .setSelection(DateUtils.toPickerMillis(mealDate))
+                .build();
+        picker.addOnPositiveButtonClickListener(selection -> {
+            mealDate = DateUtils.fromPickerMillis(selection);
+            tvDate.setText(DateUtils.formatFull(mealDate));
+        });
+        picker.show(getSupportFragmentManager(), "meal_date");
+    }
+
+    private void changeMealPeople(int delta, TextView tvCount, TextView btnMinus, TextView btnPlus) {
+        int target = Math.max(MIN_SERVINGS, Math.min(MAX_SERVINGS, mealPeople + delta));
+        if (target == mealPeople) {
+            return;
+        }
+        mealPeople = target;
+        updateMealPeopleUi(tvCount, btnMinus, btnPlus);
+    }
+
+    private void updateMealPeopleUi(TextView tvCount, TextView btnMinus, TextView btnPlus) {
+        tvCount.setText(String.valueOf(mealPeople));
+        btnMinus.setAlpha(mealPeople <= MIN_SERVINGS ? 0.35f : 1f);
+        btnPlus.setAlpha(mealPeople >= MAX_SERVINGS ? 0.35f : 1f);
+    }
+
+    /** Bữa gợi ý sẵn theo giờ: trước 10 giờ là sáng, trước 15 giờ là trưa, còn lại là tối. */
+    private String defaultMealType() {
+        int hour = LocalTime.now().getHour();
+        if (hour < 10) {
+            return MealPlan.TYPE_BREAKFAST;
+        }
+        return hour < 15 ? MealPlan.TYPE_LUNCH : MealPlan.TYPE_DINNER;
+    }
+
+    private int chipForMeal(String mealType) {
+        if (mealType == null) {
+            return R.id.chip_addmeal_dinner;
+        }
+        switch (mealType) {
+            case MealPlan.TYPE_BREAKFAST:
+                return R.id.chip_addmeal_breakfast;
+            case MealPlan.TYPE_LUNCH:
+                return R.id.chip_addmeal_lunch;
+            default:
+                return R.id.chip_addmeal_dinner;
+        }
+    }
+
+    private String mealTypeFromChip(int chipId) {
+        if (chipId == R.id.chip_addmeal_breakfast) {
+            return MealPlan.TYPE_BREAKFAST;
+        } else if (chipId == R.id.chip_addmeal_lunch) {
+            return MealPlan.TYPE_LUNCH;
+        } else {
+            return MealPlan.TYPE_DINNER;
+        }
+    }
+
+    private int mealLabel(String mealType) {
+        if (mealType == null) {
+            return R.string.recipe_addmeal_dinner;
+        }
+        switch (mealType) {
+            case MealPlan.TYPE_BREAKFAST:
+                return R.string.recipe_addmeal_breakfast;
+            case MealPlan.TYPE_LUNCH:
+                return R.string.recipe_addmeal_lunch;
+            default:
+                return R.string.recipe_addmeal_dinner;
+        }
+    }
+
     // ------------------------------------------------------------ Menu "···"
 
     private void showMenu(View anchor) {
@@ -295,7 +425,7 @@ public class RecipeDetailActivity extends AppCompatActivity {
     private void deleteRecipe() {
         String imagePath = recipe.getImagePath();
         if (recipeDAO.delete(recipeId)) {
-            ImageUtils.deleteFile(imagePath);   // xóa luôn file ảnh trong bộ nhớ trong
+            ImageUtils.deleteFile(imagePath);   // dọn file ảnh trong bộ nhớ trong
             Toast.makeText(this, R.string.recipe_deleted, Toast.LENGTH_SHORT).show();
             finish();
         }
