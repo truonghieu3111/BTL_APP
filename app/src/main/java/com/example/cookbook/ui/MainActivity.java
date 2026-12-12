@@ -1,5 +1,11 @@
 package com.example.cookbook.ui;
-
+import androidx.fragment.app.Fragment;
+import com.google.android.material.bottomnavigation.BottomNavigationView;
+import com.example.cookbook.ui.recipe.HomeFragment;
+import com.example.cookbook.ui.meal.MealPlanFragment;
+import com.example.cookbook.ui.pantry.PantryFragment;
+import com.example.cookbook.ui.shopping.ShoppingFragment;
+import com.example.cookbook.ui.settings.SettingsFragment;
 import android.os.Bundle;
 
 import androidx.activity.EdgeToEdge;
@@ -9,6 +15,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.example.cookbook.R;
+import com.example.cookbook.ui.recipe.HomeFragment;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -17,10 +24,29 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
+
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
+        });   // <-- lambda kết thúc ở đây
+
+        BottomNavigationView nav = findViewById(R.id.bottom_nav);
+        nav.setOnItemSelectedListener(item -> {
+            Fragment f;
+            int id = item.getItemId();
+            if (id == R.id.nav_recipe) f = new HomeFragment();
+            else if (id == R.id.nav_meal) f = new MealPlanFragment();
+            else if (id == R.id.nav_pantry) f = new PantryFragment();
+            else if (id == R.id.nav_shopping) f = new ShoppingFragment();
+            else f = new SettingsFragment();
+            getSupportFragmentManager().beginTransaction()
+                    .replace(R.id.fragment_container, f).commit();
+            return true;
         });
+
+        if (savedInstanceState == null) {
+            nav.setSelectedItemId(R.id.nav_recipe); // mặc định HomeFragment
+        }
     }
 }
