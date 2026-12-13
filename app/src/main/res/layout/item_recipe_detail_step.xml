@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingTop="3dp"
+    android:paddingBottom="3dp">
+
+    <TextView
+        android:id="@+id/tv_step_text"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:lineSpacingExtra="3dp"
+        android:textColor="@color/recipe_text_secondary"
+        android:textSize="15sp"
+        tools:text="2. Phi thơm hành, xào cà chua đến mềm." />
+
+    <!-- Chip thời gian + nút Bắt đầu / Dừng: chỉ hiện ở bước có hẹn giờ -->
+    <LinearLayout
+        android:id="@+id/ll_step_timer"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="4dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:visibility="gone"
+        tools:visibility="visible">
+
+        <TextView
+            android:id="@+id/tv_step_timer_chip"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:background="@drawable/recipe_chip_neutral_bg"
+            android:gravity="center"
+            android:minWidth="84dp"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:textColor="@color/recipe_text_secondary"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            tools:text="5 phút" />
+
+        <TextView
+            android:id="@+id/btn_step_timer"
+            style="@style/RecipeOutlineButton"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:layout_marginStart="8dp"
+            android:minWidth="96dp"
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp"
+            tools:text="Bắt đầu" />
+    </LinearLayout>
+</LinearLayout>
