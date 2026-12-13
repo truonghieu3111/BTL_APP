@@ -21,6 +21,10 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.time.temporal.TemporalAdjusters;
+import android.widget.Toast;
+import com.example.cookbook.database.MealPlanDAO;
+import com.example.cookbook.database.ShoppingDAO;
+import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 /** [B] Tab Thực đơn: chọn tuần, mỗi ngày một tab (ViewPager2 + TabLayoutMediator). */
 public class MealPlanFragment extends Fragment {
@@ -43,6 +47,8 @@ public class MealPlanFragment extends Fragment {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        view.findViewById(R.id.btn_meal_generate_shopping)
+                .setOnClickListener(v -> generateShoppingList());
         super.onViewCreated(view, savedInstanceState);
         pager = view.findViewById(R.id.pager_meal_days);
         tabs = view.findViewById(R.id.tab_meal_days);
@@ -61,6 +67,26 @@ public class MealPlanFragment extends Fragment {
             showWeek();
         });
         showWeek();
+    }
+    /** Tạo danh sách đi chợ cho tuần đang xem rồi chuyển sang tab Đi chợ. */
+    private void generateShoppingList() {
+        String start = weekStart.toString();
+        String end = weekStart.plusDays(6).toString();
+        if (new MealPlanDAO(requireContext()).getByRange(start, end).isEmpty()) {
+            Toast.makeText(requireContext(), R.string.meal_shopping_no_meals, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        ShoppingDAO dao = new ShoppingDAO(requireContext());
+        dao.generateForWeek(start, end);
+        int missing = dao.countUnbought();
+        if (missing == 0) {
+            Toast.makeText(requireContext(), R.string.meal_shopping_enough, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        Toast.makeText(requireContext(),
+                getString(R.string.meal_shopping_done, missing), Toast.LENGTH_SHORT).show();
+        BottomNavigationView nav = requireActivity().findViewById(R.id.bottom_nav);
+        nav.setSelectedItemId(R.id.nav_shopping);
     }
 
     private void showWeek() {

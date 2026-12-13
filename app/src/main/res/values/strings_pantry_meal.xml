@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="meal_generate_shopping">Tạo danh sách đi chợ cho tuần</string>
+    <string name="meal_shopping_no_meals">Tuần này chưa có món nào trong thực đơn</string>
+    <string name="meal_shopping_enough">Tủ lạnh đã đủ nguyên liệu cho tuần này</string>
+    <string name="meal_shopping_done">Đã tạo danh sách đi chợ: còn thiếu %1$d nguyên liệu</string>
     <string name="meal_pick_title">Chọn món cho %1$s · %2$s</string>
     <string name="meal_pick_servings">Số người ăn</string>
     <string name="meal_pick_search">Tìm món</string>
