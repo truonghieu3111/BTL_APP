@@ -11,6 +11,8 @@ public class MealPlan {
     public static final String COL_DATE = "date";
     public static final String COL_MEAL_TYPE = "meal_type";
     public static final String COL_SERVINGS = "servings";
+    public static final String COL_RECIPE_NAME = "recipe_name";   // từ JOIN
+    public static final String COL_IMAGE_PATH = "image_path";     // từ JOIN
 
     /** Giá trị lưu trong cột meal_type. */
     public static final String TYPE_BREAKFAST = "breakfast";
@@ -22,6 +24,8 @@ public class MealPlan {
     private String date;        // yyyy-MM-dd
     private String mealType;    // breakfast | lunch | dinner
     private int servings;
+    private String recipeName;
+    private String imagePath;
 
     public MealPlan() {
     }
@@ -43,6 +47,8 @@ public class MealPlan {
     public void setMealType(String mealType) { this.mealType = mealType; }
     public int getServings() { return servings; }
     public void setServings(int servings) { this.servings = servings; }
+    public String getRecipeName() { return recipeName; }
+    public String getImagePath() { return imagePath; }
 
     public ContentValues toContentValues() {
         ContentValues cv = new ContentValues();
@@ -60,6 +66,11 @@ public class MealPlan {
         m.date = c.getString(c.getColumnIndexOrThrow(COL_DATE));
         m.mealType = c.getString(c.getColumnIndexOrThrow(COL_MEAL_TYPE));
         m.servings = c.getInt(c.getColumnIndexOrThrow(COL_SERVINGS));
+        int nameIdx = c.getColumnIndex(COL_RECIPE_NAME);
+        if (nameIdx >= 0) m.recipeName = c.getString(nameIdx);
+        int imgIdx = c.getColumnIndex(COL_IMAGE_PATH);
+        if (imgIdx >= 0) m.imagePath = c.getString(imgIdx);
         return m;
+
     }
 }

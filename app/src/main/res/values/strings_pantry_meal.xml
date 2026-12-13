@@ -1,5 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="meal_title">Thực đơn tuần</string>
+    <string name="meal_week_range">%1$s – %2$s</string>
+    <string name="meal_prev_week">Tuần trước</string>
+    <string name="meal_next_week">Tuần sau</string>
+    <string name="meal_breakfast">Bữa sáng</string>
+    <string name="meal_lunch">Bữa trưa</string>
+    <string name="meal_dinner">Bữa tối</string>
+    <string name="meal_add_dish">+ Thêm món</string>
+    <string name="meal_empty_slot">Chưa có món</string>
+    <string name="meal_servings">%1$d người</string>
+    <string name="meal_delete">Xóa món</string>
+    <string name="meal_delete_title">Xóa món khỏi bữa?</string>
+    <string name="meal_delete_message">Xóa %1$s khỏi thực đơn?</string>
+    <string name="meal_delete_confirm">Xóa</string>
+    <string name="meal_cancel">Hủy</string>
+    <string-array name="meal_weekday_short">
+        <item>T2</item>
+        <item>T3</item>
+        <item>T4</item>
+        <item>T5</item>
+        <item>T6</item>
+        <item>T7</item>
+        <item>CN</item>
+    </string-array>
     <string name="pantry_edit_title_edit">Sửa nguyên liệu</string>
     <string name="pantry_field_name">Tên nguyên liệu</string>
     <string name="pantry_field_quantity">Số lượng</string>
