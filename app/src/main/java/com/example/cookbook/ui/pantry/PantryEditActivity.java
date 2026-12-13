@@ -10,6 +10,7 @@ import com.example.cookbook.R;
  * [B] PantryEditActivity
  */
 public class PantryEditActivity extends AppCompatActivity {
+    public static final String EXTRA_PANTRY_ID = "pantry_id";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {

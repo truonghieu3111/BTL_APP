@@ -1,4 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- [B] Chuỗi riêng của phần Tủ lạnh / Thực đơn. Tiền tố: pantry_, meal_ -->
+    <string name="pantry_title">Tủ lạnh</string>
+    <string name="pantry_empty">Tủ lạnh đang trống. Nhấn + để thêm nguyên liệu.</string>
+    <string name="pantry_add">Thêm nguyên liệu</string>
+    <string name="pantry_no_expiry">Không có hạn</string>
+    <string name="pantry_expired_days">Quá hạn %1$d ngày</string>
+    <string name="pantry_expires_today">Hết hạn hôm nay</string>
+    <string name="pantry_days_left">Còn %1$d ngày</string>
+    <string name="pantry_delete_title">Xóa nguyên liệu?</string>
+    <string name="pantry_delete_message">Xóa %1$s khỏi tủ lạnh?</string>
+    <string name="pantry_delete_confirm">Xóa</string>
+    <string name="pantry_cancel">Hủy</string>
 </resources>
