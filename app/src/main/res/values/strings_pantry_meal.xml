@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="pantry_edit_title_edit">Sửa nguyên liệu</string>
+    <string name="pantry_field_name">Tên nguyên liệu</string>
+    <string name="pantry_field_quantity">Số lượng</string>
+    <string name="pantry_field_unit">Đơn vị (g, kg, quả, muỗng canh...)</string>
+    <string name="pantry_field_expiry">Hạn sử dụng (để trống nếu không có)</string>
+    <string name="pantry_clear_expiry">Xóa hạn</string>
+    <string name="pantry_save">Lưu</string>
+    <string name="pantry_error_name">Nhập tên nguyên liệu</string>
+    <string name="pantry_error_quantity">Số lượng phải là số lớn hơn 0</string>
+    <string name="pantry_error_unit">Nhập đơn vị</string>
     <!-- [B] Chuỗi riêng của phần Tủ lạnh / Thực đơn. Tiền tố: pantry_, meal_ -->
     <string name="pantry_title">Tủ lạnh</string>
     <string name="pantry_empty">Tủ lạnh đang trống. Nhấn + để thêm nguyên liệu.</string>
