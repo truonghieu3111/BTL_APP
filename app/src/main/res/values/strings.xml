@@ -1,3 +1,9 @@
 <resources>
-    <string name="app_name">CookBook</string>
+<string name="app_name">CookBook</string>
+
+<string name="common_nav_recipe">Công thức</string>
+<string name="common_nav_meal">Thực đơn</string>
+<string name="common_nav_pantry">Tủ lạnh</string>
+<string name="common_nav_shopping">Đi chợ</string>
+<string name="common_nav_settings">Cài đặt</string>
 </resources>

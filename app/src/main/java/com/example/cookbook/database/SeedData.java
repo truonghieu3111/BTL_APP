@@ -9,6 +9,18 @@ import com.example.cookbook.model.Step;
 
 import java.util.Arrays;
 import java.util.List;
+import android.database.Cursor;
+import com.example.cookbook.model.MealPlan;
+import com.example.cookbook.model.PantryItem;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.time.temporal.TemporalAdjusters;
+import android.database.Cursor;
+import com.example.cookbook.model.MealPlan;
+import com.example.cookbook.model.PantryItem;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.time.temporal.TemporalAdjusters;
 
 /**
  * [S] Dữ liệu mẫu nạp một lần khi tạo CSDL.
@@ -169,14 +181,45 @@ public final class SeedData {
     // ===================== [B] Tủ lạnh và thực đơn =====================
 
     private static void seedPantry(SQLiteDatabase db) {
-        // TODO(B): thêm nguyên liệu mẫu vào bảng Pantry theo thiết kế Figma
-        // (Trứng gà 6 quả, Cà chua 3 quả, Sữa tươi, Thịt gà 500 g, Gạo 2 kg...).
-        // Gợi ý: dùng IngredientDAO.getOrCreate(db, tên, đơn vị) để lấy ingredient_id,
-        // và để Hành lá, Dầu ăn dùng đúng đơn vị với công thức (cây, muỗng canh).
+        // Số ngày tính từ hôm tạo CSDL: âm = đã hết hạn, null = không có hạn.
+        // Đủ các trường hợp để demo 3 màu. Hành lá, Dầu ăn dùng đúng đơn vị của công thức.
+        insertPantry(db, "Trứng gà", 6, "quả", 10);          // xanh
+        insertPantry(db, "Cà chua", 3, "quả", 2);            // vàng
+        insertPantry(db, "Thịt gà", 500, "g", 1);            // vàng
+        insertPantry(db, "Sữa tươi", 300, "ml", -1);         // đỏ (đã hết hạn)
+        insertPantry(db, "Gạo", 2, "kg", null);              // xanh (không hạn)
+        insertPantry(db, "Hành lá", 2, "cây", 3);            // vàng
+        insertPantry(db, "Dầu ăn", 4, "muỗng canh", null);   // xanh
     }
 
     private static void seedMealPlan(SQLiteDatabase db) {
-        // TODO(B): thêm vài bữa mẫu vào bảng MealPlan (tuần 30/11 - 06/12, ngày yyyy-MM-dd)
+        // Xếp vào tuần hiện tại (thứ Hai đến Chủ nhật) để mở app là thấy ngay
+        LocalDate monday = LocalDate.now().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+        insertMeal(db, "Trứng chiên cà chua", monday, MealPlan.TYPE_LUNCH, 2);
+        insertMeal(db, "Canh chua cá lóc", monday, MealPlan.TYPE_DINNER, 4);
+        insertMeal(db, "Phở gà", monday.plusDays(1), MealPlan.TYPE_BREAKFAST, 2);
+        insertMeal(db, "Cơm rang dưa bò", monday.plusDays(2), MealPlan.TYPE_LUNCH, 2);
+        insertMeal(db, "Bún chả Hà Nội", monday.plusDays(4), MealPlan.TYPE_DINNER, 4);
+    }
+
+    private static void insertPantry(SQLiteDatabase db, String name, double quantity,
+                                     String unit, Integer daysFromToday) {
+        PantryItem item = new PantryItem(name, quantity, unit,
+                daysFromToday == null ? null : LocalDate.now().plusDays(daysFromToday).toString());
+        item.setIngredientId(IngredientDAO.getOrCreate(db, name, unit));
+        db.insertOrThrow(DatabaseHelper.T_PANTRY, null, item.toContentValues());
+    }
+
+    private static void insertMeal(SQLiteDatabase db, String recipeName, LocalDate date,
+                                   String mealType, int servings) {
+        long recipeId = -1;
+        try (Cursor c = db.rawQuery("SELECT id FROM " + DatabaseHelper.T_RECIPE + " WHERE name = ?",
+                new String[]{recipeName})) {
+            if (c.moveToFirst()) recipeId = c.getLong(0);
+        }
+        if (recipeId < 0) return;   // công thức không tồn tại thì bỏ qua
+        db.insertOrThrow(DatabaseHelper.T_MEAL_PLAN, null,
+                new MealPlan(recipeId, date.toString(), mealType, servings).toContentValues());
     }
 
     // ===================== Hàm hỗ trợ =====================
