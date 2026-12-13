@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
         android:allowBackup="true"
@@ -14,7 +15,7 @@
 
         <!-- [A] -->
         <activity android:name=".ui.SplashActivity" android:exported="false" />
-        <activity android:name=".ui.recipe.RecipeDetailActivity" android:exported="false" />
+        <activity android:name=".ui.recipe.RecipeDetailActivity" android:exported="false" android:screenOrientation="portrait" />
         <activity
             android:name=".ui.recipe.RecipeEditActivity"
             android:exported="false"
@@ -22,6 +23,9 @@
             android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.recipe.CategoryManageActivity" android:exported="false" />
         <activity android:name=".ui.recipe.FindByIngredientActivity" android:exported="false" />
+        <activity
+            android:name=".ui.recipe.FavoriteActivity"
+            android:exported="false" />
 
         <!-- [B] -->
         <activity android:name=".ui.pantry.PantryEditActivity" android:exported="false" />

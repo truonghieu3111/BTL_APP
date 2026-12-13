@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginStart="16dp"
+    android:layout_marginTop="8dp"
+    android:layout_marginEnd="16dp"
+    android:layout_marginBottom="8dp"
+    android:background="@drawable/recipe_card_bg"
+    android:clickable="true"
+    android:focusable="true"
+    android:foreground="?attr/selectableItemBackground"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:padding="14dp">
+
+    <ImageView
+        android:id="@+id/iv_match_image"
+        android:layout_width="72dp"
+        android:layout_height="72dp"
+        android:background="@drawable/recipe_image_bg"
+        android:clipToOutline="true"
+        android:contentDescription="@string/recipe_cd_image"
+        android:scaleType="centerCrop"
+        tools:src="@drawable/recipe_placeholder" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="14dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tv_match_name"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:textColor="@color/recipe_text_primary"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            tools:text="Trứng chiên cà chua" />
+
+        <TextView
+            android:id="@+id/tv_match_meta"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:textColor="@color/recipe_text_secondary"
+            android:textSize="13sp"
+            tools:text="15 phút · 2 người" />
+
+        <TextView
+            android:id="@+id/tv_match_badge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/recipe_badge_bg"
+            android:paddingStart="8dp"
+            android:paddingTop="5dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="5dp"
+            android:textColor="@color/recipe_badge_text"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            tools:text="Có 3/4 nguyên liệu" />
+
+        <TextView
+            android:id="@+id/tv_match_missing"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:textColor="@color/recipe_text_secondary"
+            android:textSize="13sp"
+            tools:text="Thiếu: Dầu ăn" />
+    </LinearLayout>
+</LinearLayout>

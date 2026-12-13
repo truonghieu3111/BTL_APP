@@ -85,4 +85,21 @@ public class IngredientDAO {
         cv.put(Ingredient.COL_DEFAULT_UNIT, defaultUnit);
         return db.insertOrThrow(DatabaseHelper.T_INGREDIENT, null, cv);
     }
+
+    /**
+     * Id các nguyên liệu đang có trong tủ lạnh: còn số lượng và chưa hết hạn.
+     * Đọc thẳng bảng Pantry (do phần Tủ lạnh ghi), nên dùng được ngay mà không phụ thuộc code của phần đó.
+     */
+    public List<Long> getPantryIngredientIds() {
+        String sql = "SELECT DISTINCT ingredient_id FROM " + DatabaseHelper.T_PANTRY
+                + " WHERE quantity > 0"
+                + " AND (expiry_date IS NULL OR expiry_date = '' OR expiry_date >= date('now'))";
+        List<Long> result = new ArrayList<>();
+        try (Cursor c = helper.getReadableDatabase().rawQuery(sql, null)) {
+            while (c.moveToNext()) {
+                result.add(c.getLong(0));
+            }
+        }
+        return result;
+    }
 }

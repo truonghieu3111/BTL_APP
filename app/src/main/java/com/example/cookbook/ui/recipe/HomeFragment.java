@@ -184,8 +184,9 @@ public class HomeFragment extends Fragment {
         // Icon kính lúp ở thanh tiêu đề: đưa con trỏ vào ô tìm kiếm và mở bàn phím
         root.findViewById(R.id.btn_search).setOnClickListener(v -> KeyboardUtils.focusAndShow(etSearch));
 
-        // TODO(A): mở màn hình Yêu thích (làm ở bước A-11)
-        root.findViewById(R.id.btn_open_favorites).setOnClickListener(v -> { });
+        // Nút tim ở thanh tiêu đề: mở danh sách Yêu thích
+        root.findViewById(R.id.btn_open_favorites).setOnClickListener(v ->
+                startActivity(new Intent(requireContext(), FavoriteActivity.class)));
 
         // Bộ lọc độ khó và thời gian nấu
         btnFilter.setOnClickListener(v -> showFilterSheet());
