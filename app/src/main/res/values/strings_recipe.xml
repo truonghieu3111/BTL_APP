@@ -201,4 +201,18 @@
     <string name="recipe_addmeal_pick_date">Chọn ngày</string>
     <string name="recipe_addmeal_added_format">Đã thêm vào %1$s – %2$s</string>
     <string name="recipe_addmeal_error">Không thêm được, vui lòng thử lại</string>
+
+    <!-- ===== A-16: Hẹn giờ nấu ===== -->
+    <string name="recipe_timer_start">Bắt đầu</string>
+    <string name="recipe_timer_stop">Dừng</string>
+    <string name="recipe_timer_finished_title">Hết giờ!</string>
+    <string name="recipe_timer_finished_text_format">Bước %1$d của %2$s đã xong.</string>
+    <string name="recipe_timer_channel_name">Hẹn giờ nấu</string>
+    <string name="recipe_timer_channel_desc">Báo khi một bước nấu đã hết giờ</string>
+    <string name="recipe_timer_no_permission">Chưa bật thông báo nên app sẽ không báo khi bạn thoát ra ngoài. Bạn vẫn có thể bật lại trong Cài đặt của máy.</string>
+
+    <!-- ===== A-17: Chia sẻ công thức ===== -->
+    <string name="recipe_menu_share">Chia sẻ công thức</string>
+    <string name="recipe_share_chooser">Chia sẻ công thức qua</string>
+    <string name="recipe_share_footer">Gửi từ CookBook</string>
 </resources>
