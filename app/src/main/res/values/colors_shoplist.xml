@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- [A] Màu riêng của thẻ tiến độ ở màn Đi chợ (theo PDF trang 10). Tiền tố: shoplist_ -->
+    <color name="shoplist_title">#1F5C2E</color>
+    <color name="shoplist_progress_fill">#2E9E44</color>
+    <color name="shoplist_progress_track">#CFE5D2</color>
+</resources>
