@@ -13,6 +13,7 @@ import androidx.viewpager2.widget.ViewPager2;
 
 import com.example.cookbook.R;
 import com.example.cookbook.adapter.MealPlanPagerAdapter;
+import com.example.cookbook.utils.ShoppingWeek;
 import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.tabs.TabLayoutMediator;
 
@@ -78,6 +79,7 @@ public class MealPlanFragment extends Fragment {
         }
         ShoppingDAO dao = new ShoppingDAO(requireContext());
         dao.generateForWeek(start, end);
+        ShoppingWeek.save(requireContext(), weekStart);
         int missing = dao.countUnbought();
         if (missing == 0) {
             Toast.makeText(requireContext(), R.string.meal_shopping_enough, Toast.LENGTH_SHORT).show();

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- [A] Chuỗi của màn hình Đi chợ. Tiền tố: shoplist_ -->
+    <string name="shoplist_title">Đi chợ</string>
+    <string name="shoplist_week_format">Danh sách tuần %1$s – %2$s</string>
+    <string name="shoplist_hero_sub">Đã trừ nguyên liệu có trong tủ</string>
+    <string name="shoplist_progress_format">%1$d/%2$d đã mua</string>
+    <string name="shoplist_section_todo">Cần mua</string>
+    <string name="shoplist_section_done">Đã mua</string>
+    <string name="shoplist_all_done">Bạn đã mua đủ mọi thứ trong danh sách</string>
+    <string name="shoplist_empty_title">Chưa có danh sách đi chợ</string>
+    <string name="shoplist_empty_hint">Xếp món vào thực đơn tuần rồi tạo danh sách. Danh sách chỉ ghi phần còn thiếu so với tủ lạnh.</string>
+    <string name="shoplist_generate">Tạo danh sách cho tuần này</string>
+    <string name="shoplist_menu_regenerate">Tạo lại danh sách</string>
+    <string name="shoplist_menu_clear_bought">Xóa các mục đã mua</string>
+    <string name="shoplist_generated">Đã tạo danh sách đi chợ</string>
+    <string name="shoplist_generated_empty">Thực đơn tuần này chưa có món nào cần mua thêm</string>
+    <string name="shoplist_bought_format">Đã mua %1$s, đã thêm vào tủ lạnh</string>
+    <string name="shoplist_cleared">Đã xóa các mục đã mua</string>
+</resources>
