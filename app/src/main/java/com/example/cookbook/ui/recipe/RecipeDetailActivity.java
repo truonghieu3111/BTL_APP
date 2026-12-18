@@ -457,8 +457,13 @@ public class RecipeDetailActivity extends AppCompatActivity {
         btnPlus.setOnClickListener(v -> changeMealPeople(1, tvCount, btnMinus, btnPlus));
         view.findViewById(R.id.btn_addmeal_confirm).setOnClickListener(v -> {
             String mealType = mealTypeFromChip(groupMeal.getCheckedChipId());
-            long id = mealPlanDAO.insert(recipeId, DateUtils.toDb(mealDate), mealType, mealPeople);
-            if (id == -1) {
+            long id;
+            try {
+                id = mealPlanDAO.insert(recipeId, DateUtils.toDb(mealDate), mealType, mealPeople);
+            } catch (Exception e) {
+                id = -1;
+            }
+            if (id <= 0) {
                 Toast.makeText(this, R.string.recipe_addmeal_error, Toast.LENGTH_SHORT).show();
                 return;
             }
