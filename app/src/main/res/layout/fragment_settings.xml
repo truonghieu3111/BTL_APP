@@ -85,7 +85,9 @@
                     <com.google.android.material.materialswitch.MaterialSwitch
                         android:id="@+id/switch_expiry_notif"
                         android:layout_width="wrap_content"
-                        android:layout_height="wrap_content" />
+                        android:layout_height="wrap_content"
+                        app:thumbTint="@color/white"
+                        app:trackTint="@color/pantry_switch_track" />
                 </LinearLayout>
             </LinearLayout>
 

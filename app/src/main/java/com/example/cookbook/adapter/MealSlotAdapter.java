@@ -1,23 +1,27 @@
 package com.example.cookbook.adapter;
 
+import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.bumptech.glide.Glide;
 import com.example.cookbook.R;
 import com.example.cookbook.model.MealPlan;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** [B] Ba bữa (sáng, trưa, tối) của một ngày; mỗi bữa liệt kê các món đã xếp. */
+/** [B] Ba bữa (sáng, trưa, tối) của một ngày; mỗi bữa liệt kê các món kèm ảnh đại diện (màn 06). */
 public class MealSlotAdapter extends RecyclerView.Adapter<MealSlotAdapter.ViewHolder> {
 
     public interface Listener {
@@ -65,12 +69,23 @@ public class MealSlotAdapter extends RecyclerView.Adapter<MealSlotAdapter.ViewHo
         h.tvEmpty.setVisibility(empty ? View.VISIBLE : View.GONE);
         if (empty) return;
 
-        LayoutInflater inflater = LayoutInflater.from(h.itemView.getContext());
+        Context ctx = h.itemView.getContext();
+        LayoutInflater inflater = LayoutInflater.from(ctx);
         for (MealPlan meal : dishes) {
             View row = inflater.inflate(R.layout.item_meal_dish, h.llDishes, false);
+            ImageView iv = row.findViewById(R.id.iv_dish_image);
+            String path = meal.getImagePath();
+            if (path != null && !path.isEmpty()) {
+                iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
+                Glide.with(ctx).load(new File(path)).placeholder(R.drawable.recipe_placeholder).into(iv);
+            } else {
+                Glide.with(ctx).clear(iv);
+                iv.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+                iv.setImageResource(R.drawable.recipe_placeholder);
+            }
             ((TextView) row.findViewById(R.id.tv_dish_name)).setText(meal.getRecipeName());
             ((TextView) row.findViewById(R.id.tv_dish_servings)).setText(
-                    h.itemView.getContext().getString(R.string.meal_servings, meal.getServings()));
+                    ctx.getString(R.string.meal_servings, meal.getServings()));
             row.findViewById(R.id.btn_dish_delete).setOnClickListener(v -> listener.onDeleteDish(meal));
             h.llDishes.addView(row);
         }

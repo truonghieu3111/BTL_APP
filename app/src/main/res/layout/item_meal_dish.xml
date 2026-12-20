@@ -1,14 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:paddingVertical="4dp">
+    android:paddingVertical="6dp">
+
+    <ImageView
+        android:id="@+id/iv_dish_image"
+        android:layout_width="52dp"
+        android:layout_height="52dp"
+        android:background="@drawable/recipe_image_bg"
+        android:clipToOutline="true"
+        android:contentDescription="@string/recipe_cd_image"
+        android:scaleType="centerCrop"
+        tools:src="@drawable/recipe_placeholder" />
 
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
         android:layout_weight="1"
         android:orientation="vertical">
 
@@ -16,21 +29,29 @@
             android:id="@+id/tv_dish_name"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textSize="15sp" />
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:textColor="@color/recipe_text_primary"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            tools:text="Phở gà" />
 
         <TextView
             android:id="@+id/tv_dish_servings"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textColor="?android:attr/textColorSecondary"
-            android:textSize="13sp" />
+            android:layout_marginTop="2dp"
+            android:textColor="@color/recipe_text_secondary"
+            android:textSize="13sp"
+            tools:text="4 người" />
     </LinearLayout>
 
     <ImageButton
         android:id="@+id/btn_dish_delete"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
         android:background="?attr/selectableItemBackgroundBorderless"
         android:contentDescription="@string/meal_delete"
-        android:src="@android:drawable/ic_menu_delete" />
+        android:src="@drawable/recipe_ic_close"
+        app:tint="@color/recipe_text_secondary" />
 </LinearLayout>
