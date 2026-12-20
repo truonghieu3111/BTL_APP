@@ -18,6 +18,7 @@ import com.example.cookbook.R;
 import com.example.cookbook.adapter.PantryAdapter;
 import com.example.cookbook.database.PantryDAO;
 import com.example.cookbook.model.PantryItem;
+import com.example.cookbook.ui.recipe.RecipeDetailActivity;
 
 import java.util.List;
 
@@ -59,6 +60,8 @@ public class PantryFragment extends Fragment {
         rv.setLayoutManager(new LinearLayoutManager(requireContext()));
         rv.setAdapter(adapter);
 
+        view.findViewById(R.id.btn_pantry_suggest).setOnClickListener(v -> showSuggestedRecipes());
+
         view.findViewById(R.id.fab_pantry_add).setOnClickListener(v ->
                 startActivity(new Intent(requireContext(), PantryEditActivity.class)));
     }
@@ -70,6 +73,34 @@ public class PantryFragment extends Fragment {
         List<PantryItem> items = dao.getAll();
         adapter.setItems(items);
         tvEmpty.setVisibility(items.isEmpty() ? View.VISIBLE : View.GONE);
+    }
+
+    /** B-11 & B-12: Hiển thị món nên nấu hôm nay, nhấn vào mở chi tiết công thức. */
+    private void showSuggestedRecipes() {
+        List<PantryDAO.SuggestedRecipe> suggestions = dao.getSuggestedRecipes();
+        if (suggestions.isEmpty()) {
+            new AlertDialog.Builder(requireContext())
+                    .setTitle(R.string.pantry_suggest_title)
+                    .setMessage(R.string.pantry_suggest_empty)
+                    .setPositiveButton(R.string.pantry_suggest_close, null)
+                    .show();
+            return;
+        }
+        CharSequence[] labels = new CharSequence[suggestions.size()];
+        for (int i = 0; i < suggestions.size(); i++) {
+            PantryDAO.SuggestedRecipe s = suggestions.get(i);
+            labels[i] = getString(R.string.pantry_suggest_item,
+                    s.recipeName, s.expiringCount, s.cookTime);
+        }
+        new AlertDialog.Builder(requireContext())
+                .setTitle(R.string.pantry_suggest_title)
+                .setItems(labels, (d, which) -> {
+                    Intent intent = new Intent(requireContext(), RecipeDetailActivity.class);
+                    intent.putExtra(RecipeDetailActivity.EXTRA_RECIPE_ID, suggestions.get(which).recipeId);
+                    startActivity(intent);
+                })
+                .setNegativeButton(R.string.pantry_suggest_close, null)
+                .show();
     }
 
     private void confirmDelete(PantryItem item) {

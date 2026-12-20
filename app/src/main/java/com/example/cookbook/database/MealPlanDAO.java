@@ -6,6 +6,7 @@ import android.database.sqlite.SQLiteDatabase;
 
 import com.example.cookbook.model.MealPlan;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -60,5 +61,42 @@ public class MealPlanDAO {
     public boolean delete(long id) {
         return helper.getWritableDatabase().delete(DatabaseHelper.T_MEAL_PLAN,
                 "id = ?", new String[]{String.valueOf(id)}) > 0;
+    }
+
+    /**
+     * B-15: Sao chép toàn bộ món trong khoảng [startDate, endDate] sang tuần kế tiếp (+7 ngày)
+     * trong MỘT transaction. Bỏ qua nếu tuần sau đã có đúng (recipe_id, date, meal_type).
+     *
+     * @return số món thực sự được sao chép thêm
+     */
+    public int copyWeekToNext(String startDate, String endDate) {
+        List<MealPlan> current = getByRange(startDate, endDate);
+        if (current.isEmpty()) {
+            return 0;
+        }
+        SQLiteDatabase db = helper.getWritableDatabase();
+        int copied = 0;
+        db.beginTransaction();
+        try {
+            for (MealPlan m : current) {
+                String nextDate = LocalDate.parse(m.getDate()).plusDays(7).toString();
+                boolean exists;
+                try (Cursor c = db.rawQuery(
+                        "SELECT 1 FROM " + DatabaseHelper.T_MEAL_PLAN
+                                + " WHERE recipe_id = ? AND date = ? AND meal_type = ? LIMIT 1",
+                        new String[]{String.valueOf(m.getRecipeId()), nextDate, m.getMealType()})) {
+                    exists = c.moveToFirst();
+                }
+                if (!exists) {
+                    db.insertOrThrow(DatabaseHelper.T_MEAL_PLAN, null,
+                            new MealPlan(m.getRecipeId(), nextDate, m.getMealType(), m.getServings()).toContentValues());
+                    copied++;
+                }
+            }
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
+        return copied;
     }
 }

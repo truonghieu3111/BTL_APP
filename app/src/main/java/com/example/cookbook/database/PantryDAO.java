@@ -41,17 +41,63 @@ public class PantryDAO {
      */
     public List<PantryItem> getExpiringSoon() {
         return queryList(SELECT_PANTRY
-                + "WHERE p.expiry_date IS NOT NULL AND p.expiry_date <= date('now', 'localtime', '+3 day') "
+                + "WHERE p.quantity > 0 AND p.expiry_date IS NOT NULL AND p.expiry_date != '' "
+                + "AND p.expiry_date <= date('now', 'localtime', '+3 day') "
                 + "ORDER BY p.expiry_date ASC", null);
     }
 
-    /** Hợp đồng với A: id các nguyên liệu đang có trong tủ. */
+    /** Hợp đồng với A: id các nguyên liệu đang có trong tủ (còn số lượng và chưa hết hạn). */
     public List<Long> getAllIngredientIds() {
+        String sql = "SELECT DISTINCT ingredient_id FROM " + DatabaseHelper.T_PANTRY
+                + " WHERE quantity > 0"
+                + " AND (expiry_date IS NULL OR expiry_date = '' OR expiry_date >= date('now', 'localtime'))";
         List<Long> result = new ArrayList<>();
-        try (Cursor c = helper.getReadableDatabase().rawQuery(
-                "SELECT DISTINCT ingredient_id FROM " + DatabaseHelper.T_PANTRY + " WHERE quantity > 0", null)) {
+        try (Cursor c = helper.getReadableDatabase().rawQuery(sql, null)) {
             while (c.moveToNext()) {
                 result.add(c.getLong(0));
+            }
+        }
+        return result;
+    }
+
+    /** Một món gợi ý cho "Món nên nấu hôm nay" (B-11). */
+    public static class SuggestedRecipe {
+        public final long recipeId;
+        public final String recipeName;
+        public final int cookTime;
+        public final int expiringCount;
+
+        public SuggestedRecipe(long recipeId, String recipeName, int cookTime, int expiringCount) {
+            this.recipeId = recipeId;
+            this.recipeName = recipeName;
+            this.cookTime = cookTime;
+            this.expiringCount = expiringCount;
+        }
+    }
+
+    /**
+     * Gợi ý món nên nấu hôm nay: ưu tiên công thức dùng nhiều nguyên liệu sắp hết hạn (0..3 ngày tới),
+     * nếu bằng nhau thì ưu tiên món nấu nhanh hơn. Bỏ qua nguyên liệu đã quá hạn.
+     */
+    public List<SuggestedRecipe> getSuggestedRecipes() {
+        String sql = "SELECT r.id, r.name, r.cook_time, COUNT(DISTINCT ri.ingredient_id) AS expiring_count "
+                + "FROM " + DatabaseHelper.T_RECIPE + " r "
+                + "JOIN " + DatabaseHelper.T_RECIPE_INGREDIENT + " ri ON ri.recipe_id = r.id "
+                + "JOIN " + DatabaseHelper.T_PANTRY + " p ON p.ingredient_id = ri.ingredient_id "
+                + "WHERE p.quantity > 0 "
+                + "  AND p.expiry_date IS NOT NULL AND p.expiry_date != '' "
+                + "  AND p.expiry_date >= date('now', 'localtime') "
+                + "  AND p.expiry_date <= date('now', 'localtime', '+3 day') "
+                + "GROUP BY r.id "
+                + "ORDER BY expiring_count DESC, r.cook_time ASC, r.name ASC";
+        List<SuggestedRecipe> result = new ArrayList<>();
+        try (Cursor c = helper.getReadableDatabase().rawQuery(sql, null)) {
+            while (c.moveToNext()) {
+                result.add(new SuggestedRecipe(
+                        c.getLong(0),
+                        c.getString(1),
+                        c.getInt(2),
+                        c.getInt(3)));
             }
         }
         return result;
