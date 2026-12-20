@@ -191,13 +191,7 @@ public class HomeFragment extends Fragment {
         // Bộ lọc độ khó và thời gian nấu
         btnFilter.setOnClickListener(v -> showFilterSheet());
 
-        // TẠM THỜI (A-07): nhấn giữ tiêu đề "Công thức" để mở Quản lý danh mục.
-        // Theo thiết kế, lối vào chính thức nằm ở Cài đặt > Quản lý danh mục (phần của B).
-        // Khi B đã nối xong thì xóa đoạn này (xem hướng dẫn ghép A-09).
-        root.findViewById(R.id.tv_home_title).setOnLongClickListener(v -> {
-            startActivity(new Intent(requireContext(), CategoryManageActivity.class));
-            return true;
-        });
+
     }
 
     // ------------------------------------------------------------ Bộ lọc (A-08)
