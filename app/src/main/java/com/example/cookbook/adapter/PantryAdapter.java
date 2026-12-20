@@ -13,16 +13,20 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.cookbook.R;
 import com.example.cookbook.model.PantryItem;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
-/** [B] Danh sách nguyên liệu trong tủ lạnh, tô màu theo hạn sử dụng. */
+/** [B] Danh sách nguyên liệu trong tủ lạnh với badge màu theo hạn sử dụng (màn 08). */
 public class PantryAdapter extends RecyclerView.Adapter<PantryAdapter.ViewHolder> {
 
     public interface Listener {
         void onClick(PantryItem item);
         void onLongClick(PantryItem item);
     }
+
+    private static final DateTimeFormatter SHORT_DATE = DateTimeFormatter.ofPattern("dd/MM");
 
     private final List<PantryItem> items = new ArrayList<>();
     private final Listener listener;
@@ -50,17 +54,26 @@ public class PantryAdapter extends RecyclerView.Adapter<PantryAdapter.ViewHolder
         Context ctx = h.itemView.getContext();
 
         h.tvName.setText(item.getIngredientName());
-        h.tvQuantity.setText(formatQuantity(item.getQuantity()) + " " + (item.getUnit() == null ? "" : item.getUnit()));
+        h.tvQuantity.setText(formatMeta(ctx, item));
 
-        int colorRes;
+        int bgRes;
+        int textColorRes;
         switch (item.getStatus()) {
-            case PantryItem.STATUS_RED:    colorRes = R.color.pantry_status_red; break;
-            case PantryItem.STATUS_YELLOW: colorRes = R.color.pantry_status_yellow; break;
-            default:                       colorRes = R.color.pantry_status_green; break;
+            case PantryItem.STATUS_RED:
+                bgRes = R.drawable.pantry_badge_red;
+                textColorRes = R.color.pantry_danger_text;
+                break;
+            case PantryItem.STATUS_YELLOW:
+                bgRes = R.drawable.pantry_badge_yellow;
+                textColorRes = R.color.pantry_warn_text;
+                break;
+            default:
+                bgRes = R.drawable.pantry_badge_green;
+                textColorRes = R.color.pantry_ok_text;
+                break;
         }
-        int color = ContextCompat.getColor(ctx, colorRes);
-        h.viewStatus.setBackgroundColor(color);
-        h.tvExpiry.setTextColor(color);
+        h.tvExpiry.setBackgroundResource(bgRes);
+        h.tvExpiry.setTextColor(ContextCompat.getColor(ctx, textColorRes));
         h.tvExpiry.setText(expiryText(ctx, item));
 
         h.itemView.setOnClickListener(v -> listener.onClick(item));
@@ -75,12 +88,29 @@ public class PantryAdapter extends RecyclerView.Adapter<PantryAdapter.ViewHolder
         return items.size();
     }
 
+    private static String formatMeta(Context ctx, PantryItem item) {
+        String unit = item.getUnit() == null ? "" : item.getUnit().trim();
+        String qty = unit.isEmpty()
+                ? formatQuantity(item.getQuantity())
+                : formatQuantity(item.getQuantity()) + " " + unit;
+        String expiry = item.getExpiryDate();
+        if (expiry == null || expiry.isEmpty()) {
+            return qty;
+        }
+        try {
+            String shortDate = LocalDate.parse(expiry).format(SHORT_DATE);
+            return ctx.getString(R.string.pantry_meta_with_expiry, qty, shortDate);
+        } catch (Exception e) {
+            return qty;
+        }
+    }
+
     private static String expiryText(Context ctx, PantryItem item) {
         Long days = item.getDaysLeft();
-        if (days == null) return ctx.getString(R.string.pantry_no_expiry);
-        if (days < 0) return ctx.getString(R.string.pantry_expired_days, -days);
-        if (days == 0) return ctx.getString(R.string.pantry_expires_today);
-        return ctx.getString(R.string.pantry_days_left, days);
+        if (days == null) return ctx.getString(R.string.pantry_badge_no_expiry);
+        if (days < 0) return ctx.getString(R.string.pantry_badge_expired, -days);
+        if (days == 0) return ctx.getString(R.string.pantry_badge_today);
+        return ctx.getString(R.string.pantry_badge_days_left, days);
     }
 
     /** 2.0 hiển thị "2", 0.5 hiển thị "0.5". */
@@ -89,12 +119,10 @@ public class PantryAdapter extends RecyclerView.Adapter<PantryAdapter.ViewHolder
     }
 
     static class ViewHolder extends RecyclerView.ViewHolder {
-        final View viewStatus;
         final TextView tvName, tvQuantity, tvExpiry;
 
         ViewHolder(@NonNull View v) {
             super(v);
-            viewStatus = v.findViewById(R.id.view_pantry_status);
             tvName = v.findViewById(R.id.tv_pantry_name);
             tvQuantity = v.findViewById(R.id.tv_pantry_quantity);
             tvExpiry = v.findViewById(R.id.tv_pantry_expiry);

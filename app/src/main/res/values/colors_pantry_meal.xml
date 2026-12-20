@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- [B] Màu riêng cho Tủ lạnh và Thực đơn theo thiết kế CookBook. Tiền tố: pantry_, meal_ -->
+    <color name="pantry_warn_bg">#FFF4D6</color>
+    <color name="pantry_warn_title">#7A4F01</color>
+    <color name="pantry_warn_text">#9A6700</color>
+    <color name="pantry_danger_bg">#FDECEC</color>
+    <color name="pantry_danger_text">#C62828</color>
+    <color name="pantry_ok_bg">#E8F5E9</color>
+    <color name="pantry_ok_text">#2E7D32</color>
+</resources>

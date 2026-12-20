@@ -2,12 +2,14 @@ package com.example.cookbook.ui.pantry;
 
 import android.app.DatePickerDialog;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -17,17 +19,18 @@ import com.example.cookbook.database.IngredientDAO;
 import com.example.cookbook.database.PantryDAO;
 import com.example.cookbook.model.Ingredient;
 import com.example.cookbook.model.PantryItem;
+import com.google.android.material.materialswitch.MaterialSwitch;
 import com.google.android.material.textfield.MaterialAutoCompleteTextView;
-import com.google.android.material.textfield.TextInputLayout;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** [B] Form thêm / sửa nguyên liệu trong tủ lạnh. Có EXTRA_PANTRY_ID thì là chế độ sửa. */
+/** [B] Form thêm / sửa nguyên liệu trong tủ lạnh (màn 09). Có EXTRA_PANTRY_ID thì là chế độ sửa. */
 public class PantryEditActivity extends AppCompatActivity {
 
     public static final String EXTRA_PANTRY_ID = "pantry_id";
@@ -37,10 +40,14 @@ public class PantryEditActivity extends AppCompatActivity {
     private PantryDAO dao;
     private long pantryId = -1;          // -1 = thêm mới
     private String expiryDate = null;    // yyyy-MM-dd hoặc null
+    private boolean updatingSwitch;
 
-    private TextInputLayout tilName, tilQuantity, tilUnit;
+    private TextView tvErrorName, tvErrorQuantity, tvErrorUnit;
     private MaterialAutoCompleteTextView etName;
     private EditText etQuantity, etUnit, etExpiry;
+    private MaterialSwitch switchNoExpiry;
+    private View layoutPreview;
+    private TextView tvPreviewTitle, tvPreviewSub;
 
     /** Tên nguyên liệu gợi ý -> đơn vị mặc định. */
     private final Map<String, String> defaultUnits = new HashMap<>();
@@ -57,20 +64,32 @@ public class PantryEditActivity extends AppCompatActivity {
         });
 
         dao = new PantryDAO(this);
-        tilName = findViewById(R.id.til_pantry_name);
-        tilQuantity = findViewById(R.id.til_pantry_quantity);
-        tilUnit = findViewById(R.id.til_pantry_unit);
+        tvErrorName = findViewById(R.id.tv_pantry_error_name);
+        tvErrorQuantity = findViewById(R.id.tv_pantry_error_quantity);
+        tvErrorUnit = findViewById(R.id.tv_pantry_error_unit);
         etName = findViewById(R.id.et_pantry_name);
         etQuantity = findViewById(R.id.et_pantry_quantity);
         etUnit = findViewById(R.id.et_pantry_unit);
         etExpiry = findViewById(R.id.et_pantry_expiry);
+        switchNoExpiry = findViewById(R.id.switch_pantry_no_expiry);
+        layoutPreview = findViewById(R.id.layout_pantry_preview);
+        tvPreviewTitle = findViewById(R.id.tv_pantry_preview_title);
+        tvPreviewSub = findViewById(R.id.tv_pantry_preview_sub);
 
+        findViewById(R.id.btn_pantry_back).setOnClickListener(v -> finish());
         setupNameSuggestions();
 
-        etExpiry.setOnClickListener(v -> showDatePicker());
-        findViewById(R.id.btn_pantry_clear_expiry).setOnClickListener(v -> {
-            expiryDate = null;
-            showExpiry();
+        etExpiry.setOnClickListener(v -> {
+            if (!switchNoExpiry.isChecked()) {
+                showDatePicker();
+            }
+        });
+        switchNoExpiry.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            if (updatingSwitch) return;
+            if (isChecked) {
+                expiryDate = null;
+            }
+            updateExpiryUi();
         });
         findViewById(R.id.btn_pantry_save).setOnClickListener(v -> save());
 
@@ -78,6 +97,8 @@ public class PantryEditActivity extends AppCompatActivity {
         if (pantryId > 0) {
             ((TextView) findViewById(R.id.tv_pantry_edit_title)).setText(R.string.pantry_edit_title_edit);
             loadItem();
+        } else {
+            updateExpiryUi();
         }
     }
 
@@ -110,20 +131,58 @@ public class PantryEditActivity extends AppCompatActivity {
         etQuantity.setText(q == Math.rint(q) ? String.valueOf((long) q) : String.valueOf(q));
         etUnit.setText(item.getUnit());
         expiryDate = item.getExpiryDate();
-        showExpiry();
+        updatingSwitch = true;
+        switchNoExpiry.setChecked(expiryDate == null || expiryDate.isEmpty());
+        updatingSwitch = false;
+        updateExpiryUi();
     }
 
-    private void showExpiry() {
-        etExpiry.setText(expiryDate == null || expiryDate.isEmpty()
-                ? "" : LocalDate.parse(expiryDate).format(DISPLAY));
+    private void updateExpiryUi() {
+        boolean noExpiry = expiryDate == null || expiryDate.isEmpty();
+        etExpiry.setText(noExpiry ? "" : LocalDate.parse(expiryDate).format(DISPLAY));
+        etExpiry.setAlpha(switchNoExpiry.isChecked() ? 0.5f : 1f);
+
+        if (noExpiry) {
+            setPreviewStyle(R.drawable.pantry_banner_ok_bg, R.color.pantry_ok_text, R.color.pantry_ok_text);
+            tvPreviewTitle.setText(R.string.pantry_edit_preview_no_expiry_title);
+            tvPreviewSub.setText(R.string.pantry_edit_preview_no_expiry_sub);
+            return;
+        }
+        long days = ChronoUnit.DAYS.between(LocalDate.now(), LocalDate.parse(expiryDate));
+        if (days < 0) {
+            setPreviewStyle(R.drawable.pantry_banner_danger_bg, R.color.pantry_danger_text, R.color.pantry_danger_text);
+            tvPreviewTitle.setText(getString(R.string.pantry_edit_preview_red_title, -days));
+            tvPreviewSub.setText(R.string.pantry_edit_preview_red_sub);
+        } else if (days == 0) {
+            setPreviewStyle(R.drawable.pantry_banner_warn_bg, R.color.pantry_warn_title, R.color.pantry_warn_text);
+            tvPreviewTitle.setText(R.string.pantry_edit_preview_today_title);
+            tvPreviewSub.setText(R.string.pantry_edit_preview_warn_sub);
+        } else if (days <= 3) {
+            setPreviewStyle(R.drawable.pantry_banner_warn_bg, R.color.pantry_warn_title, R.color.pantry_warn_text);
+            tvPreviewTitle.setText(getString(R.string.pantry_edit_preview_warn_title, days));
+            tvPreviewSub.setText(R.string.pantry_edit_preview_warn_sub);
+        } else {
+            setPreviewStyle(R.drawable.pantry_banner_ok_bg, R.color.pantry_ok_text, R.color.pantry_ok_text);
+            tvPreviewTitle.setText(getString(R.string.pantry_edit_preview_ok_title, days));
+            tvPreviewSub.setText(R.string.pantry_edit_preview_ok_sub);
+        }
+    }
+
+    private void setPreviewStyle(int bgRes, int titleColorRes, int subColorRes) {
+        layoutPreview.setBackgroundResource(bgRes);
+        tvPreviewTitle.setTextColor(ContextCompat.getColor(this, titleColorRes));
+        tvPreviewSub.setTextColor(ContextCompat.getColor(this, subColorRes));
     }
 
     private void showDatePicker() {
         LocalDate d = (expiryDate == null || expiryDate.isEmpty())
                 ? LocalDate.now() : LocalDate.parse(expiryDate);
         new DatePickerDialog(this, (view, year, month, day) -> {
-            expiryDate = LocalDate.of(year, month + 1, day).toString();   // month của DatePicker bắt đầu từ 0
-            showExpiry();
+            expiryDate = LocalDate.of(year, month + 1, day).toString();
+            updatingSwitch = true;
+            switchNoExpiry.setChecked(false);
+            updatingSwitch = false;
+            updateExpiryUi();
         }, d.getYear(), d.getMonthValue() - 1, d.getDayOfMonth()).show();
     }
 
@@ -132,25 +191,15 @@ public class PantryEditActivity extends AppCompatActivity {
         String unit = etUnit.getText().toString().trim();
         double quantity = parseQuantity(etQuantity.getText().toString());
 
-        tilName.setError(null);
-        tilQuantity.setError(null);
-        tilUnit.setError(null);
-        boolean ok = true;
-        if (name.isEmpty()) {
-            tilName.setError(getString(R.string.pantry_error_name));
-            ok = false;
+        setFieldError(etName, tvErrorName, name.isEmpty());
+        setFieldError(etQuantity, tvErrorQuantity, quantity <= 0);
+        setFieldError(etUnit, tvErrorUnit, unit.isEmpty());
+        if (name.isEmpty() || quantity <= 0 || unit.isEmpty()) {
+            return;
         }
-        if (quantity <= 0) {
-            tilQuantity.setError(getString(R.string.pantry_error_quantity));
-            ok = false;
-        }
-        if (unit.isEmpty()) {
-            tilUnit.setError(getString(R.string.pantry_error_unit));   // cần đơn vị để cộng/trừ khi đi chợ
-            ok = false;
-        }
-        if (!ok) return;
 
-        PantryItem item = new PantryItem(name, quantity, unit, expiryDate);
+        PantryItem item = new PantryItem(name, quantity, unit,
+                switchNoExpiry.isChecked() ? null : expiryDate);
         if (pantryId > 0) {
             item.setId(pantryId);
             dao.update(item);
@@ -158,6 +207,11 @@ public class PantryEditActivity extends AppCompatActivity {
             dao.insert(item);
         }
         finish();
+    }
+
+    private static void setFieldError(View input, TextView errorView, boolean hasError) {
+        input.setBackgroundResource(hasError ? R.drawable.recipe_input_error_bg : R.drawable.recipe_input_bg);
+        errorView.setVisibility(hasError ? View.VISIBLE : View.GONE);
     }
 
     /** Trả về 0 nếu nhập sai hoặc để trống. Chấp nhận cả dấu phẩy "0,5". */

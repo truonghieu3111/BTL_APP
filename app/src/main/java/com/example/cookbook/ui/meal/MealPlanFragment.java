@@ -1,45 +1,53 @@
 package com.example.cookbook.ui.meal;
 
+import android.graphics.Typeface;
 import android.os.Bundle;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.LinearLayout;
+import android.widget.PopupMenu;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.viewpager2.widget.ViewPager2;
 
 import com.example.cookbook.R;
 import com.example.cookbook.adapter.MealPlanPagerAdapter;
+import com.example.cookbook.database.MealPlanDAO;
+import com.example.cookbook.database.ShoppingDAO;
 import com.example.cookbook.utils.ShoppingWeek;
-import com.google.android.material.tabs.TabLayout;
-import com.google.android.material.tabs.TabLayoutMediator;
+import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.time.temporal.TemporalAdjusters;
-import android.widget.Toast;
-import com.example.cookbook.database.MealPlanDAO;
-import com.example.cookbook.database.ShoppingDAO;
-import com.google.android.material.bottomnavigation.BottomNavigationView;
 
-/** [B] Tab Thực đơn: chọn tuần, mỗi ngày một tab (ViewPager2 + TabLayoutMediator). */
+/** [B] Tab Thực đơn tuần (màn 06): dải 7 ô ngày đồng bộ ViewPager2, sao chép tuần, tạo đi chợ. */
 public class MealPlanFragment extends Fragment {
 
     private static final DateTimeFormatter SHORT = DateTimeFormatter.ofPattern("dd/MM");
+    private static final DateTimeFormatter DAY_ONLY = DateTimeFormatter.ofPattern("dd");
     private static final String STATE_WEEK_START = "week_start";
+    private static final int MENU_COPY_WEEK = 1;
 
     private LocalDate weekStart;   // thứ Hai của tuần đang xem
     private ViewPager2 pager;
-    private TabLayout tabs;
+    private LinearLayout dayStrip;
     private TextView tvRange;
-    private TabLayoutMediator mediator;
     private String[] weekdays;
+    private final LinearLayout[] dayCells = new LinearLayout[7];
+    private final TextView[] dayLabels = new TextView[7];
+    private final TextView[] dayNumbers = new TextView[7];
+    private int selectedDayIndex;
 
     @Nullable
     @Override
@@ -50,15 +58,15 @@ public class MealPlanFragment extends Fragment {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        view.findViewById(R.id.btn_meal_generate_shopping)
-                .setOnClickListener(v -> generateShoppingList());
-        view.findViewById(R.id.btn_meal_copy_week)
-                .setOnClickListener(v -> confirmCopyWeek());
         super.onViewCreated(view, savedInstanceState);
         pager = view.findViewById(R.id.pager_meal_days);
-        tabs = view.findViewById(R.id.tab_meal_days);
+        dayStrip = view.findViewById(R.id.ll_meal_day_strip);
         tvRange = view.findViewById(R.id.tv_meal_week_range);
         weekdays = getResources().getStringArray(R.array.meal_weekday_short);
+
+        view.findViewById(R.id.btn_meal_generate_shopping)
+                .setOnClickListener(v -> generateShoppingList());
+        view.findViewById(R.id.btn_meal_menu).setOnClickListener(this::showMenu);
 
         if (savedInstanceState != null && savedInstanceState.containsKey(STATE_WEEK_START)) {
             weekStart = LocalDate.parse(savedInstanceState.getString(STATE_WEEK_START));
@@ -74,6 +82,14 @@ public class MealPlanFragment extends Fragment {
             weekStart = weekStart.plusWeeks(1);
             showWeek();
         });
+
+        buildDayStrip();
+        pager.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
+            @Override
+            public void onPageSelected(int position) {
+                highlightDay(position);
+            }
+        });
         showWeek();
     }
 
@@ -83,6 +99,74 @@ public class MealPlanFragment extends Fragment {
         if (weekStart != null) {
             outState.putString(STATE_WEEK_START, weekStart.toString());
         }
+    }
+
+    private void buildDayStrip() {
+        dayStrip.removeAllViews();
+        int margin = dp(3);
+        int vPad = dp(10);
+        for (int i = 0; i < 7; i++) {
+            final int index = i;
+            LinearLayout cell = new LinearLayout(requireContext());
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            lp.setMargins(margin, 0, margin, 0);
+            cell.setLayoutParams(lp);
+            cell.setOrientation(LinearLayout.VERTICAL);
+            cell.setGravity(Gravity.CENTER);
+            cell.setPadding(0, vPad, 0, vPad);
+            cell.setClickable(true);
+            cell.setFocusable(true);
+            cell.setOnClickListener(v -> pager.setCurrentItem(index, true));
+
+            TextView tvWeekday = new TextView(requireContext());
+            tvWeekday.setText(weekdays[i]);
+            tvWeekday.setTextSize(12);
+            tvWeekday.setGravity(Gravity.CENTER);
+
+            TextView tvDay = new TextView(requireContext());
+            tvDay.setTextSize(16);
+            tvDay.setTypeface(null, Typeface.BOLD);
+            tvDay.setGravity(Gravity.CENTER);
+            LinearLayout.LayoutParams dayLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            dayLp.topMargin = dp(2);
+            tvDay.setLayoutParams(dayLp);
+
+            cell.addView(tvWeekday);
+            cell.addView(tvDay);
+            dayStrip.addView(cell);
+            dayCells[i] = cell;
+            dayLabels[i] = tvWeekday;
+            dayNumbers[i] = tvDay;
+        }
+    }
+
+    private void highlightDay(int index) {
+        selectedDayIndex = index;
+        int white = ContextCompat.getColor(requireContext(), R.color.white);
+        int primaryText = ContextCompat.getColor(requireContext(), R.color.recipe_text_primary);
+        int secondaryText = ContextCompat.getColor(requireContext(), R.color.recipe_text_secondary);
+        for (int i = 0; i < 7; i++) {
+            boolean selected = i == index;
+            dayCells[i].setBackgroundResource(selected
+                    ? R.drawable.meal_day_selected_bg : R.drawable.meal_day_unselected_bg);
+            dayLabels[i].setTextColor(selected ? white : secondaryText);
+            dayNumbers[i].setTextColor(selected ? white : primaryText);
+        }
+    }
+
+    private void showMenu(View anchor) {
+        PopupMenu popup = new PopupMenu(requireContext(), anchor);
+        popup.getMenu().add(0, MENU_COPY_WEEK, 0, R.string.meal_copy_next_week);
+        popup.setOnMenuItemClickListener(item -> {
+            if (item.getItemId() == MENU_COPY_WEEK) {
+                confirmCopyWeek();
+                return true;
+            }
+            return false;
+        });
+        popup.show();
     }
 
     /** B-15: Xác nhận và sao chép toàn bộ món của tuần đang xem sang tuần sau. */
@@ -111,6 +195,7 @@ public class MealPlanFragment extends Fragment {
                 .setNegativeButton(R.string.meal_cancel, null)
                 .show();
     }
+
     /** Tạo danh sách đi chợ cho tuần đang xem rồi chuyển sang tab Đi chợ. */
     private void generateShoppingList() {
         String start = weekStart.toString();
@@ -138,16 +223,20 @@ public class MealPlanFragment extends Fragment {
         tvRange.setText(getString(R.string.meal_week_range,
                 weekStart.format(SHORT), weekEnd.format(SHORT)));
 
-        pager.setAdapter(new MealPlanPagerAdapter(this, weekStart));
-        if (mediator != null) {
-            mediator.detach();
+        for (int i = 0; i < 7; i++) {
+            dayNumbers[i].setText(weekStart.plusDays(i).format(DAY_ONLY));
         }
-        mediator = new TabLayoutMediator(tabs, pager, (tab, position) ->
-                tab.setText(weekdays[position] + "\n" + weekStart.plusDays(position).format(SHORT)));
-        mediator.attach();
+
+        pager.setAdapter(new MealPlanPagerAdapter(this, weekStart));
 
         // Tuần hiện tại thì mở sẵn ngày hôm nay, tuần khác thì mở thứ Hai
         long offset = ChronoUnit.DAYS.between(weekStart, LocalDate.now());
-        pager.setCurrentItem(offset >= 0 && offset < 7 ? (int) offset : 0, false);
+        int initialIndex = offset >= 0 && offset < 7 ? (int) offset : 0;
+        pager.setCurrentItem(initialIndex, false);
+        highlightDay(initialIndex);
+    }
+
+    private int dp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
     }
 }

@@ -1,97 +1,237 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/pantry_edit_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fillViewport="true">
+    android:background="@color/recipe_background"
+    android:orientation="vertical">
 
+    <!-- Top bar -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="16dp">
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="8dp"
+        android:paddingTop="10dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="6dp">
+
+        <ImageButton
+            android:id="@+id/btn_pantry_back"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/pantry_edit_back"
+            android:src="@drawable/recipe_ic_chevron_left"
+            app:tint="@color/recipe_text_primary" />
 
         <TextView
             android:id="@+id/tv_pantry_edit_title"
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:paddingBottom="16dp"
+            android:layout_marginStart="4dp"
+            android:layout_weight="1"
             android:text="@string/pantry_add"
+            android:textColor="@color/recipe_text_primary"
             android:textSize="22sp"
             android:textStyle="bold" />
+    </LinearLayout>
 
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/til_pantry_name"
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="@string/pantry_field_name">
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingTop="6dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="24dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/pantry_edit_subtitle"
+                android:textColor="@color/recipe_text_primary"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
+            <!-- Tên nguyên liệu -->
+            <TextView
+                style="@style/RecipeLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:text="@string/pantry_field_name" />
 
             <com.google.android.material.textfield.MaterialAutoCompleteTextView
                 android:id="@+id/et_pantry_name"
+                style="@style/RecipeInput"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:hint="@string/pantry_edit_hint_name"
                 android:inputType="textCapSentences"
                 android:maxLines="1" />
-        </com.google.android.material.textfield.TextInputLayout>
 
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/til_pantry_quantity"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:hint="@string/pantry_field_quantity">
+            <TextView
+                android:id="@+id/tv_pantry_error_name"
+                style="@style/RecipeError"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/pantry_error_name" />
 
-            <com.google.android.material.textfield.TextInputEditText
+            <!-- Số lượng -->
+            <TextView
+                style="@style/RecipeLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/pantry_field_quantity" />
+
+            <EditText
                 android:id="@+id/et_pantry_quantity"
+                style="@style/RecipeInput"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:inputType="numberDecimal" />
-        </com.google.android.material.textfield.TextInputLayout>
+                android:layout_marginTop="8dp"
+                android:hint="@string/pantry_edit_hint_quantity"
+                android:importantForAutofill="no"
+                android:inputType="numberDecimal"
+                android:maxLines="1" />
 
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/til_pantry_unit"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:hint="@string/pantry_field_unit">
+            <TextView
+                android:id="@+id/tv_pantry_error_quantity"
+                style="@style/RecipeError"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/pantry_error_quantity" />
 
-            <com.google.android.material.textfield.TextInputEditText
+            <!-- Đơn vị -->
+            <TextView
+                style="@style/RecipeLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/pantry_field_unit" />
+
+            <EditText
                 android:id="@+id/et_pantry_unit"
+                style="@style/RecipeInput"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:hint="@string/pantry_edit_hint_unit"
+                android:importantForAutofill="no"
                 android:inputType="text"
                 android:maxLines="1" />
-        </com.google.android.material.textfield.TextInputLayout>
 
-        <com.google.android.material.textfield.TextInputLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:hint="@string/pantry_field_expiry">
+            <TextView
+                android:id="@+id/tv_pantry_error_unit"
+                style="@style/RecipeError"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/pantry_error_unit" />
 
-            <com.google.android.material.textfield.TextInputEditText
+            <!-- Hạn sử dụng -->
+            <TextView
+                style="@style/RecipeLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/pantry_field_expiry" />
+
+            <EditText
                 android:id="@+id/et_pantry_expiry"
+                style="@style/RecipeInput"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
                 android:clickable="true"
                 android:cursorVisible="false"
                 android:focusable="false"
+                android:hint="@string/pantry_edit_hint_expiry"
+                android:importantForAutofill="no"
                 android:inputType="none" />
-        </com.google.android.material.textfield.TextInputLayout>
 
-        <Button
-            android:id="@+id/btn_pantry_clear_expiry"
-            style="@style/Widget.Material3.Button.TextButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/pantry_clear_expiry" />
+            <!-- Công tắc Không có hạn sử dụng -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="10dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
-        <Button
-            android:id="@+id/btn_pantry_save"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/pantry_save" />
-    </LinearLayout>
-</ScrollView>
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/pantry_edit_no_expiry"
+                    android:textColor="@color/recipe_text_secondary"
+                    android:textSize="15sp" />
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/switch_pantry_no_expiry"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    app:thumbTint="@color/white"
+                    app:trackTint="@color/pantry_switch_track" />
+            </LinearLayout>
+
+            <!-- Thẻ xem trước trạng thái hạn -->
+            <LinearLayout
+                android:id="@+id/layout_pantry_preview"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/pantry_banner_ok_bg"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:id="@+id/tv_pantry_preview_title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/pantry_ok_text"
+                    android:textSize="15sp"
+                    android:textStyle="bold"
+                    tools:text="Sắp hết hạn · Còn 3 ngày" />
+
+                <TextView
+                    android:id="@+id/tv_pantry_preview_sub"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:textColor="@color/pantry_ok_text"
+                    android:textSize="13sp"
+                    tools:text="CookBook nhắc bạn sử dụng nguyên liệu đúng lúc." />
+            </LinearLayout>
+
+            <!-- Nút Lưu nguyên liệu -->
+            <TextView
+                android:id="@+id/btn_pantry_save"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="20dp"
+                android:background="@drawable/recipe_button_primary_bg"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground"
+                android:gravity="center"
+                android:text="@string/pantry_save_button"
+                android:textColor="@color/white"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

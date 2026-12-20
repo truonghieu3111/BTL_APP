@@ -1,36 +1,48 @@
 package com.example.cookbook.ui.meal;
 
+import android.content.Context;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.bumptech.glide.Glide;
 import com.example.cookbook.R;
+import com.example.cookbook.database.CategoryDAO;
 import com.example.cookbook.database.MealPlanDAO;
 import com.example.cookbook.database.RecipeDAO;
+import com.example.cookbook.model.Category;
 import com.example.cookbook.model.MealPlan;
 import com.example.cookbook.model.Recipe;
+import com.example.cookbook.utils.DateUtils;
+import com.example.cookbook.utils.ImageUtils;
 
+import java.io.File;
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
-/** [B] Chọn một công thức và số người ăn để thêm vào một bữa của một ngày. */
+/** [B] Chọn một công thức và số người ăn để thêm vào một bữa (màn 07). */
 public class PickRecipeActivity extends AppCompatActivity {
 
     public static final String EXTRA_DATE = "date";            // yyyy-MM-dd
@@ -44,9 +56,24 @@ public class PickRecipeActivity extends AppCompatActivity {
     private String date;
     private String mealType;
     private int servings = 2;
+    private long selectedCategoryId = 0;
+    private String currentKeyword = "";
+    private Recipe selectedRecipe;
 
     private TextView tvServings, tvEmpty;
+    private LinearLayout llCategories;
     private RecipeListAdapter adapter;
+    private final List<CategoryChip> categoryChips = new ArrayList<>();
+
+    private static class CategoryChip {
+        final long id;
+        final TextView view;
+
+        CategoryChip(long id, TextView view) {
+            this.id = id;
+            this.view = view;
+        }
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -55,7 +82,7 @@ public class PickRecipeActivity extends AppCompatActivity {
         setContentView(R.layout.activity_meal_pick_recipe);
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.pick_root), (v, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(bars.left + dp(16), bars.top + dp(16), bars.right + dp(16), bars.bottom + dp(16));
+            v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
             return insets;
         });
 
@@ -68,13 +95,16 @@ public class PickRecipeActivity extends AppCompatActivity {
         recipeDao = new RecipeDAO(this);
         mealDao = new MealPlanDAO(this);
 
-        ((TextView) findViewById(R.id.tv_pick_title)).setText(getString(R.string.meal_pick_title,
+        findViewById(R.id.btn_pick_back).setOnClickListener(v -> finish());
+        ((TextView) findViewById(R.id.tv_pick_title)).setText(getString(R.string.meal_pick_subtitle,
                 getString(mealTitleRes(mealType)),
-                LocalDate.parse(date).format(DateTimeFormatter.ofPattern("dd/MM"))));
+                DateUtils.formatFull(LocalDate.parse(date))));
 
         tvServings = findViewById(R.id.tv_pick_servings);
         tvEmpty = findViewById(R.id.tv_pick_empty);
+        llCategories = findViewById(R.id.ll_pick_categories);
         showServings();
+
         findViewById(R.id.btn_pick_minus).setOnClickListener(v -> {
             if (servings > MIN_SERVINGS) {
                 servings--;
@@ -87,31 +117,89 @@ public class PickRecipeActivity extends AppCompatActivity {
                 showServings();
             }
         });
+        findViewById(R.id.btn_pick_confirm).setOnClickListener(v -> confirmAdd());
 
-        adapter = new RecipeListAdapter(this::addToMealPlan);
+        adapter = new RecipeListAdapter(recipe -> {
+            selectedRecipe = recipe;
+            adapter.setSelectedId(recipe.getId());
+        });
         RecyclerView rv = findViewById(R.id.rv_pick_recipes);
         rv.setLayoutManager(new LinearLayoutManager(this));
         rv.setAdapter(adapter);
+
+        buildCategoryChips();
 
         EditText etSearch = findViewById(R.id.et_pick_search);
         etSearch.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int st, int c, int a) { }
             @Override public void onTextChanged(CharSequence s, int st, int b, int c) { }
-            @Override public void afterTextChanged(Editable s) { load(s.toString()); }
+            @Override public void afterTextChanged(Editable s) {
+                currentKeyword = s.toString();
+                load();
+            }
         });
-        load("");
+        load();
     }
 
-    private void load(String keyword) {
+    private void buildCategoryChips() {
+        llCategories.removeAllViews();
+        categoryChips.clear();
+        addChip(0, getString(R.string.meal_pick_all));
+        for (Category cat : new CategoryDAO(this).getAll()) {
+            addChip(cat.getId(), cat.getName());
+        }
+        styleChips();
+    }
+
+    private void addChip(long categoryId, String label) {
+        TextView chip = new TextView(this);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, dp(36));
+        if (!categoryChips.isEmpty()) {
+            lp.setMarginStart(dp(8));
+        }
+        chip.setLayoutParams(lp);
+        chip.setGravity(Gravity.CENTER);
+        chip.setPadding(dp(16), 0, dp(16), 0);
+        chip.setText(label);
+        chip.setTextSize(14);
+        chip.setClickable(true);
+        chip.setFocusable(true);
+        chip.setOnClickListener(v -> {
+            selectedCategoryId = categoryId;
+            styleChips();
+            load();
+        });
+        llCategories.addView(chip);
+        categoryChips.add(new CategoryChip(categoryId, chip));
+    }
+
+    private void styleChips() {
+        int activeText = ContextCompat.getColor(this, R.color.recipe_on_primary_container);
+        int inactiveText = ContextCompat.getColor(this, R.color.recipe_text_secondary);
+        for (CategoryChip c : categoryChips) {
+            boolean selected = c.id == selectedCategoryId;
+            c.view.setBackgroundResource(selected
+                    ? R.drawable.recipe_chip_primary_bg : R.drawable.recipe_chip_neutral_bg);
+            c.view.setTextColor(selected ? activeText : inactiveText);
+            c.view.setTypeface(null, selected ? Typeface.BOLD : Typeface.NORMAL);
+        }
+    }
+
+    private void load() {
         // RecipeDAO.search của A đã bỏ dấu tiếng Việt khi so khớp tên
-        List<Recipe> recipes = recipeDao.search(keyword, 0, 0, 0);
+        List<Recipe> recipes = recipeDao.search(currentKeyword, selectedCategoryId, 0, 0);
         adapter.setItems(recipes);
         tvEmpty.setVisibility(recipes.isEmpty() ? View.VISIBLE : View.GONE);
     }
 
-    private void addToMealPlan(Recipe recipe) {
-        mealDao.insert(recipe.getId(), date, mealType, servings);
-        Toast.makeText(this, getString(R.string.meal_pick_added, recipe.getName()), Toast.LENGTH_SHORT).show();
+    private void confirmAdd() {
+        if (selectedRecipe == null) {
+            Toast.makeText(this, R.string.meal_pick_choose_first, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        mealDao.insert(selectedRecipe.getId(), date, mealType, servings);
+        Toast.makeText(this, getString(R.string.meal_pick_added, selectedRecipe.getName()), Toast.LENGTH_SHORT).show();
         finish();   // DayPageFragment tự tải lại trong onResume
     }
 
@@ -141,6 +229,7 @@ public class PickRecipeActivity extends AppCompatActivity {
 
         private final List<Recipe> items = new ArrayList<>();
         private final OnPick onPick;
+        private long selectedId = -1;
 
         RecipeListAdapter(OnPick onPick) {
             this.onPick = onPick;
@@ -149,6 +238,11 @@ public class PickRecipeActivity extends AppCompatActivity {
         void setItems(List<Recipe> newItems) {
             items.clear();
             items.addAll(newItems);
+            notifyDataSetChanged();
+        }
+
+        void setSelectedId(long id) {
+            selectedId = id;
             notifyDataSetChanged();
         }
 
@@ -162,10 +256,46 @@ public class PickRecipeActivity extends AppCompatActivity {
         @Override
         public void onBindViewHolder(@NonNull VH h, int position) {
             Recipe r = items.get(position);
+            Context ctx = h.itemView.getContext();
             h.tvName.setText(r.getName());
-            h.tvInfo.setText(h.itemView.getContext().getString(
-                    R.string.meal_pick_info, r.getCookTime(), r.getServings()));
+            h.tvInfo.setText(ctx.getString(R.string.meal_pick_info, r.getCookTime(), r.getServings()));
+
+            String path = r.getImagePath();
+            if (path != null && !path.isEmpty()) {
+                h.ivImage.setBackgroundResource(R.drawable.recipe_image_bg);
+                h.ivImage.setScaleType(ImageView.ScaleType.CENTER_CROP);
+                Glide.with(ctx).load(new File(path)).into(h.ivImage);
+            } else {
+                Glide.with(ctx).clear(h.ivImage);
+                GradientDrawable bg = new GradientDrawable();
+                bg.setColor(ImageUtils.placeholderBgColor(r.getCategoryId()));
+                bg.setCornerRadius(12 * ctx.getResources().getDisplayMetrics().density);
+                h.ivImage.setBackground(bg);
+                h.ivImage.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+                h.ivImage.setImageResource(ImageUtils.placeholderRes(r.getCategoryId()));
+            }
+
+            boolean selected = r.getId() == selectedId;
+            h.itemView.setBackgroundResource(selected
+                    ? R.drawable.meal_card_selected_bg : R.drawable.recipe_card_bg);
+            if (selected) {
+                h.tvBadge.setText(R.string.meal_pick_selected_badge);
+                h.tvBadge.setBackgroundResource(R.drawable.recipe_chip_primary_bg);
+                h.tvBadge.setTextColor(ContextCompat.getColor(ctx, R.color.recipe_on_primary_container));
+            } else {
+                h.tvBadge.setText(difficultyRes(r.getDifficulty()));
+                h.tvBadge.setBackgroundResource(R.drawable.recipe_badge_bg);
+                h.tvBadge.setTextColor(ContextCompat.getColor(ctx, R.color.recipe_badge_text));
+            }
             h.itemView.setOnClickListener(v -> onPick.onPick(r));
+        }
+
+        private static int difficultyRes(int difficulty) {
+            switch (difficulty) {
+                case Recipe.DIFFICULTY_MEDIUM: return R.string.recipe_difficulty_medium;
+                case Recipe.DIFFICULTY_HARD:   return R.string.recipe_difficulty_hard;
+                default:                       return R.string.recipe_difficulty_easy;
+            }
         }
 
         @Override
@@ -174,12 +304,15 @@ public class PickRecipeActivity extends AppCompatActivity {
         }
 
         static class VH extends RecyclerView.ViewHolder {
-            final TextView tvName, tvInfo;
+            final ImageView ivImage;
+            final TextView tvName, tvInfo, tvBadge;
 
             VH(@NonNull View v) {
                 super(v);
+                ivImage = v.findViewById(R.id.iv_pick_image);
                 tvName = v.findViewById(R.id.tv_pick_name);
                 tvInfo = v.findViewById(R.id.tv_pick_info);
+                tvBadge = v.findViewById(R.id.tv_pick_badge);
             }
         }
     }
