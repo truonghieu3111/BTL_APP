@@ -63,21 +63,21 @@ public class ShoppingDAO {
                 + "need.total - IFNULL(stock.quantity, 0) AS missing "
                 + "FROM ("
                 + "  SELECT ri.ingredient_id, ri.unit, "
-                + "         SUM(ri.quantity * mp.servings * 1.0 / r.servings) AS total "
+                + "         SUM(ri.quantity * mp.servings * 1.0 / MAX(r.servings, 1)) AS total "
                 + "  FROM " + DatabaseHelper.T_MEAL_PLAN + " mp "
                 + "  JOIN " + DatabaseHelper.T_RECIPE + " r ON r.id = mp.recipe_id "
                 + "  JOIN " + DatabaseHelper.T_RECIPE_INGREDIENT + " ri ON ri.recipe_id = r.id "
                 + "  WHERE mp.date BETWEEN ? AND ? "
-                + "  GROUP BY ri.ingredient_id, ri.unit"
+                + "  GROUP BY ri.ingredient_id, TRIM(IFNULL(ri.unit, ''))"
                 + ") need "
                 + "LEFT JOIN ("
-                + "  SELECT ingredient_id, unit, SUM(quantity) AS quantity "
+                + "  SELECT ingredient_id, TRIM(IFNULL(unit, '')) AS unit, SUM(quantity) AS quantity "
                 + "  FROM " + DatabaseHelper.T_PANTRY + " "
                 + "  WHERE expiry_date IS NULL OR expiry_date = '' "
                 + "     OR expiry_date >= date('now', 'localtime') "
-                + "  GROUP BY ingredient_id, unit"
+                + "  GROUP BY ingredient_id, TRIM(IFNULL(unit, ''))"
                 + ") stock ON stock.ingredient_id = need.ingredient_id "
-                + "        AND IFNULL(stock.unit, '') = IFNULL(need.unit, '') "
+                + "        AND stock.unit = TRIM(IFNULL(need.unit, '')) "
                 + "WHERE need.total - IFNULL(stock.quantity, 0) > 0.0001";
 
         SQLiteDatabase db = helper.getWritableDatabase();
@@ -130,10 +130,11 @@ public class ShoppingDAO {
             // (không cộng vào dòng đã có hạn để khỏi làm sai hạn của lô cũ). Chưa có dòng nào thì thêm mới.
             long pantryId = -1;
             double pantryQty = 0;
+            String safeUnit = unit == null ? "" : unit.trim();
             try (Cursor c = db.rawQuery("SELECT id, quantity FROM " + DatabaseHelper.T_PANTRY
-                            + " WHERE ingredient_id = ? AND IFNULL(unit, '') = IFNULL(?, '') "
+                            + " WHERE ingredient_id = ? AND TRIM(IFNULL(unit, '')) = ? "
                             + "AND (expiry_date IS NULL OR expiry_date = '') LIMIT 1",
-                    new String[]{String.valueOf(ingredientId), unit})) {
+                    new String[]{String.valueOf(ingredientId), safeUnit})) {
                 if (c.moveToFirst()) {
                     pantryId = c.getLong(0);
                     pantryQty = c.getDouble(1);
@@ -146,7 +147,7 @@ public class ShoppingDAO {
             } else {
                 cv.put("ingredient_id", ingredientId);
                 cv.put("quantity", quantity);
-                cv.put("unit", unit);
+                cv.put("unit", safeUnit);
                 db.insertOrThrow(DatabaseHelper.T_PANTRY, null, cv);
             }
             db.setTransactionSuccessful();

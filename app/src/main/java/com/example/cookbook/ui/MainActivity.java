@@ -6,6 +6,8 @@ import com.example.cookbook.ui.meal.MealPlanFragment;
 import com.example.cookbook.ui.pantry.PantryFragment;
 import com.example.cookbook.ui.shopping.ShoppingFragment;
 import com.example.cookbook.ui.settings.SettingsFragment;
+import com.example.cookbook.utils.NotificationHelper;
+import android.content.Intent;
 import android.os.Bundle;
 
 import androidx.activity.EdgeToEdge;
@@ -45,8 +47,23 @@ public class MainActivity extends AppCompatActivity {
             return true;
         });
 
+        if (NotificationHelper.isExpiryNotifEnabled(this)) {
+            NotificationHelper.scheduleExpiryCheck(this);
+        }
+
         if (savedInstanceState == null) {
-            nav.setSelectedItemId(R.id.nav_recipe); // mặc định HomeFragment
+            boolean openPantry = getIntent().getBooleanExtra(NotificationHelper.EXTRA_OPEN_PANTRY, false);
+            nav.setSelectedItemId(openPantry ? R.id.nav_pantry : R.id.nav_recipe); // mặc định HomeFragment
+        }
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        if (intent.getBooleanExtra(NotificationHelper.EXTRA_OPEN_PANTRY, false)) {
+            BottomNavigationView nav = findViewById(R.id.bottom_nav);
+            nav.setSelectedItemId(R.id.nav_pantry);
         }
     }
 }

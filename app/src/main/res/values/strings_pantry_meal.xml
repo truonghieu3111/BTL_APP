@@ -56,4 +56,36 @@
     <string name="pantry_delete_message">Xóa %1$s khỏi tủ lạnh?</string>
     <string name="pantry_delete_confirm">Xóa</string>
     <string name="pantry_cancel">Hủy</string>
+    <!-- B-11 / B-12: Món nên nấu hôm nay -->
+    <string name="pantry_suggest_button">Món nên nấu hôm nay</string>
+    <string name="pantry_suggest_title">Món nên nấu hôm nay</string>
+    <string name="pantry_suggest_empty">Chưa có món nào dùng nguyên liệu sắp hết hạn trong 3 ngày tới.</string>
+    <string name="pantry_suggest_item">%1$s\nDùng %2$d nguyên liệu sắp hết hạn · %3$d phút</string>
+    <string name="pantry_suggest_close">Đóng</string>
+    <!-- B-14: Thông báo hạn sử dụng -->
+    <string name="pantry_notif_channel_name">Nhắc hạn sử dụng</string>
+    <string name="pantry_notif_channel_desc">Thông báo hằng ngày khi có nguyên liệu sắp hết hạn hoặc đã quá hạn trong tủ lạnh</string>
+    <string name="pantry_notif_title">Kiểm tra tủ lạnh của bạn</string>
+    <string name="pantry_notif_body">Có %1$d nguyên liệu sắp hết hạn hoặc đã quá hạn: %2$s</string>
+    <string name="pantry_notif_body_more">Có %1$d nguyên liệu sắp hết hạn hoặc đã quá hạn (%2$s…)</string>
+    <!-- B-15: Sao chép thực đơn sang tuần sau -->
+    <string name="meal_copy_next_week">Sao chép sang tuần sau</string>
+    <string name="meal_copy_confirm_title">Sao chép thực đơn?</string>
+    <string name="meal_copy_confirm_message">Sao chép các món của tuần này sang tuần sau? Các món đã có trùng bữa sẽ được bỏ qua.</string>
+    <string name="meal_copy_confirm_action">Sao chép</string>
+    <string name="meal_copy_empty">Tuần này chưa có món nào để sao chép</string>
+    <string name="meal_copy_none_added">Tuần sau đã có đủ các món này rồi</string>
+    <string name="meal_copy_done">Đã sao chép %1$d món sang tuần sau</string>
+    <!-- B-16: Cài đặt -->
+    <string name="settings_title">Cài đặt</string>
+    <string name="settings_section_notifications">Thông báo</string>
+    <string name="settings_expiry_notif_title">Nhắc nguyên liệu sắp hết hạn</string>
+    <string name="settings_expiry_notif_desc">Kiểm tra mỗi ngày khi có đồ sắp hết hạn trong tủ lạnh</string>
+    <string name="settings_expiry_notif_denied">Bạn chưa cấp quyền thông báo cho ứng dụng</string>
+    <string name="settings_section_data">Dữ liệu</string>
+    <string name="settings_category_manage">Quản lý danh mục</string>
+    <string name="settings_next_desc">Mở</string>
+    <string name="settings_section_info">Thông tin</string>
+    <string name="settings_version">Phiên bản</string>
+    <string name="settings_app_desc">CookBook – Lưu công thức, quản lý tủ lạnh, thực đơn tuần và đi chợ thông minh (offline).</string>
 </resources>
