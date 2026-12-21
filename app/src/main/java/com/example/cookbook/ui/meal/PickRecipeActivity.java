@@ -39,6 +39,7 @@ import com.example.cookbook.utils.ImageUtils;
 
 import java.io.File;
 import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -50,6 +51,9 @@ public class PickRecipeActivity extends AppCompatActivity {
 
     private static final int MIN_SERVINGS = 1;
     private static final int MAX_SERVINGS = 20;
+    private static final String STATE_SERVINGS = "servings";
+    private static final String STATE_CATEGORY_ID = "category_id";
+    private static final String STATE_RECIPE_ID = "recipe_id";
 
     private RecipeDAO recipeDao;
     private MealPlanDAO mealDao;
@@ -57,6 +61,7 @@ public class PickRecipeActivity extends AppCompatActivity {
     private String mealType;
     private int servings = 2;
     private long selectedCategoryId = 0;
+    private long selectedRecipeId = -1;
     private String currentKeyword = "";
     private Recipe selectedRecipe;
 
@@ -88,17 +93,32 @@ public class PickRecipeActivity extends AppCompatActivity {
 
         date = getIntent().getStringExtra(EXTRA_DATE);
         mealType = getIntent().getStringExtra(EXTRA_MEAL_TYPE);
-        if (date == null || mealType == null) {   // mở sai cách, thiếu dữ liệu
+        LocalDate parsedDate;
+        try {
+            parsedDate = date == null ? null : LocalDate.parse(date);
+        } catch (DateTimeParseException e) {
+            parsedDate = null;
+        }
+        if (parsedDate == null || mealType == null) {   // mở sai cách, thiếu dữ liệu
             finish();
             return;
         }
         recipeDao = new RecipeDAO(this);
         mealDao = new MealPlanDAO(this);
 
+        if (savedInstanceState != null) {
+            servings = savedInstanceState.getInt(STATE_SERVINGS, 2);
+            selectedCategoryId = savedInstanceState.getLong(STATE_CATEGORY_ID, 0);
+            selectedRecipeId = savedInstanceState.getLong(STATE_RECIPE_ID, -1);
+            if (selectedRecipeId > 0) {
+                selectedRecipe = recipeDao.getById(selectedRecipeId);
+            }
+        }
+
         findViewById(R.id.btn_pick_back).setOnClickListener(v -> finish());
         ((TextView) findViewById(R.id.tv_pick_title)).setText(getString(R.string.meal_pick_subtitle,
                 getString(mealTitleRes(mealType)),
-                DateUtils.formatFull(LocalDate.parse(date))));
+                DateUtils.formatFull(parsedDate)));
 
         tvServings = findViewById(R.id.tv_pick_servings);
         tvEmpty = findViewById(R.id.tv_pick_empty);
@@ -121,8 +141,12 @@ public class PickRecipeActivity extends AppCompatActivity {
 
         adapter = new RecipeListAdapter(recipe -> {
             selectedRecipe = recipe;
-            adapter.setSelectedId(recipe.getId());
+            selectedRecipeId = recipe.getId();
+            adapter.setSelectedId(selectedRecipeId);
         });
+        if (selectedRecipeId > 0) {
+            adapter.setSelectedId(selectedRecipeId);
+        }
         RecyclerView rv = findViewById(R.id.rv_pick_recipes);
         rv.setLayoutManager(new LinearLayoutManager(this));
         rv.setAdapter(adapter);
@@ -139,6 +163,14 @@ public class PickRecipeActivity extends AppCompatActivity {
             }
         });
         load();
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putInt(STATE_SERVINGS, servings);
+        outState.putLong(STATE_CATEGORY_ID, selectedCategoryId);
+        outState.putLong(STATE_RECIPE_ID, selectedRecipeId);
     }
 
     private void buildCategoryChips() {
@@ -198,7 +230,12 @@ public class PickRecipeActivity extends AppCompatActivity {
             Toast.makeText(this, R.string.meal_pick_choose_first, Toast.LENGTH_SHORT).show();
             return;
         }
-        mealDao.insert(selectedRecipe.getId(), date, mealType, servings);
+        try {
+            mealDao.insert(selectedRecipe.getId(), date, mealType, servings);
+        } catch (Exception e) {
+            Toast.makeText(this, R.string.meal_pick_error, Toast.LENGTH_SHORT).show();
+            return;
+        }
         Toast.makeText(this, getString(R.string.meal_pick_added, selectedRecipe.getName()), Toast.LENGTH_SHORT).show();
         finish();   // DayPageFragment tự tải lại trong onResume
     }
@@ -310,6 +347,7 @@ public class PickRecipeActivity extends AppCompatActivity {
             VH(@NonNull View v) {
                 super(v);
                 ivImage = v.findViewById(R.id.iv_pick_image);
+                ivImage.setClipToOutline(true);
                 tvName = v.findViewById(R.id.tv_pick_name);
                 tvInfo = v.findViewById(R.id.tv_pick_info);
                 tvBadge = v.findViewById(R.id.tv_pick_badge);

@@ -4,7 +4,6 @@
     <string name="meal_shopping_no_meals">Tuần này chưa có món nào trong thực đơn</string>
     <string name="meal_shopping_enough">Tủ lạnh đã đủ nguyên liệu cho tuần này</string>
     <string name="meal_shopping_done">Đã tạo danh sách đi chợ: còn thiếu %1$d nguyên liệu</string>
-    <string name="meal_pick_title">Chọn món cho %1$s · %2$s</string>
     <string name="meal_pick_servings">Số người ăn</string>
     <string name="meal_pick_search">Tìm món</string>
     <string name="meal_pick_empty">Không tìm thấy món nào</string>
@@ -37,10 +36,8 @@
     <string name="pantry_edit_title_edit">Sửa nguyên liệu</string>
     <string name="pantry_field_name">Tên nguyên liệu</string>
     <string name="pantry_field_quantity">Số lượng</string>
-    <string name="pantry_field_unit">Đơn vị (g, kg, quả, muỗng canh...)</string>
+    <string name="pantry_field_unit">Đơn vị (g, kg, quả, muỗng canh…)</string>
     <string name="pantry_field_expiry">Hạn sử dụng (để trống nếu không có)</string>
-    <string name="pantry_clear_expiry">Xóa hạn</string>
-    <string name="pantry_save">Lưu</string>
     <string name="pantry_error_name">Nhập tên nguyên liệu</string>
     <string name="pantry_error_quantity">Số lượng phải là số lớn hơn 0</string>
     <string name="pantry_error_unit">Nhập đơn vị</string>
@@ -48,10 +45,6 @@
     <string name="pantry_title">Tủ lạnh</string>
     <string name="pantry_empty">Tủ lạnh đang trống. Nhấn + để thêm nguyên liệu.</string>
     <string name="pantry_add">Thêm nguyên liệu</string>
-    <string name="pantry_no_expiry">Không có hạn</string>
-    <string name="pantry_expired_days">Quá hạn %1$d ngày</string>
-    <string name="pantry_expires_today">Hết hạn hôm nay</string>
-    <string name="pantry_days_left">Còn %1$d ngày</string>
     <string name="pantry_delete_title">Xóa nguyên liệu?</string>
     <string name="pantry_delete_message">Xóa %1$s khỏi tủ lạnh?</string>
     <string name="pantry_delete_confirm">Xóa</string>
@@ -92,6 +85,8 @@
     <string name="pantry_menu_desc">Tùy chọn</string>
     <string name="pantry_banner_expiring_title">%1$d nguyên liệu sắp hết hạn</string>
     <string name="pantry_banner_expiring_sub">Mình nấu ngay để giữ trọn độ tươi ngon nhé! (Nhấn để gợi ý món)</string>
+    <string name="pantry_banner_expired_title">%1$d nguyên liệu đã hết hạn</string>
+    <string name="pantry_banner_expired_sub">Hãy kiểm tra và dọn bỏ nguyên liệu đã hỏng khỏi tủ lạnh.</string>
     <string name="pantry_banner_ok_title">Tủ lạnh đang tươi ngon</string>
     <string name="pantry_banner_ok_sub">Chưa có nguyên liệu nào sắp hết hạn trong 3 ngày tới.</string>
     <string name="pantry_filter_all">Tất cả</string>
@@ -130,4 +125,7 @@
     <string name="meal_pick_confirm">Thêm vào thực đơn</string>
     <string name="meal_pick_choose_first">Hãy chạm chọn một món trước</string>
     <string name="meal_pick_all">Tất cả</string>
+    <string name="meal_pick_minus">−</string>
+    <string name="meal_pick_plus">+</string>
+    <string name="meal_pick_error">Không thể thêm món vào thực đơn, vui lòng thử lại</string>
 </resources>

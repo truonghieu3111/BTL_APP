@@ -55,7 +55,7 @@ public class SettingsFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
 
         switchExpiryNotif = view.findViewById(R.id.switch_expiry_notif);
-        setSwitchCheckedSilently(NotificationHelper.isExpiryNotifEnabled(requireContext()));
+        syncSwitchState();
         switchExpiryNotif.setOnCheckedChangeListener((buttonView, isChecked) -> {
             if (updatingSwitch) {
                 return;
@@ -78,6 +78,22 @@ public class SettingsFragment extends Fragment {
 
         TextView tvVersion = view.findViewById(R.id.tv_settings_version);
         tvVersion.setText(getAppVersionName());
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        syncSwitchState();
+    }
+
+    private void syncSwitchState() {
+        boolean enabled = NotificationHelper.isExpiryNotifEnabled(requireContext());
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                && ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED) {
+            enabled = false;
+        }
+        setSwitchCheckedSilently(enabled);
     }
 
     private void setSwitchCheckedSilently(boolean checked) {

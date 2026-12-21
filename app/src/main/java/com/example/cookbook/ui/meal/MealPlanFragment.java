@@ -37,6 +37,7 @@ public class MealPlanFragment extends Fragment {
     private static final DateTimeFormatter SHORT = DateTimeFormatter.ofPattern("dd/MM");
     private static final DateTimeFormatter DAY_ONLY = DateTimeFormatter.ofPattern("dd");
     private static final String STATE_WEEK_START = "week_start";
+    private static final String STATE_DAY_INDEX = "day_index";
     private static final int MENU_COPY_WEEK = 1;
 
     private LocalDate weekStart;   // thứ Hai của tuần đang xem
@@ -47,7 +48,7 @@ public class MealPlanFragment extends Fragment {
     private final LinearLayout[] dayCells = new LinearLayout[7];
     private final TextView[] dayLabels = new TextView[7];
     private final TextView[] dayNumbers = new TextView[7];
-    private int selectedDayIndex;
+    private int selectedDayIndex = -1;
 
     @Nullable
     @Override
@@ -68,18 +69,23 @@ public class MealPlanFragment extends Fragment {
                 .setOnClickListener(v -> generateShoppingList());
         view.findViewById(R.id.btn_meal_menu).setOnClickListener(this::showMenu);
 
-        if (savedInstanceState != null && savedInstanceState.containsKey(STATE_WEEK_START)) {
-            weekStart = LocalDate.parse(savedInstanceState.getString(STATE_WEEK_START));
+        if (savedInstanceState != null) {
+            if (savedInstanceState.containsKey(STATE_WEEK_START)) {
+                weekStart = LocalDate.parse(savedInstanceState.getString(STATE_WEEK_START));
+            }
+            selectedDayIndex = savedInstanceState.getInt(STATE_DAY_INDEX, -1);
         }
         if (weekStart == null) {
             weekStart = LocalDate.now().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
         }
         view.findViewById(R.id.btn_meal_prev_week).setOnClickListener(v -> {
             weekStart = weekStart.minusWeeks(1);
+            selectedDayIndex = -1;
             showWeek();
         });
         view.findViewById(R.id.btn_meal_next_week).setOnClickListener(v -> {
             weekStart = weekStart.plusWeeks(1);
+            selectedDayIndex = -1;
             showWeek();
         });
 
@@ -99,6 +105,7 @@ public class MealPlanFragment extends Fragment {
         if (weekStart != null) {
             outState.putString(STATE_WEEK_START, weekStart.toString());
         }
+        outState.putInt(STATE_DAY_INDEX, selectedDayIndex);
     }
 
     private void buildDayStrip() {
@@ -143,6 +150,9 @@ public class MealPlanFragment extends Fragment {
     }
 
     private void highlightDay(int index) {
+        if (!isAdded() || index < 0 || index >= 7) {
+            return;
+        }
         selectedDayIndex = index;
         int white = ContextCompat.getColor(requireContext(), R.color.white);
         int primaryText = ContextCompat.getColor(requireContext(), R.color.recipe_text_primary);
@@ -189,6 +199,7 @@ public class MealPlanFragment extends Fragment {
                         Toast.makeText(requireContext(),
                                 getString(R.string.meal_copy_done, copied), Toast.LENGTH_SHORT).show();
                         weekStart = weekStart.plusWeeks(1);
+                        selectedDayIndex = -1;
                         showWeek();
                     }
                 })
@@ -229,9 +240,14 @@ public class MealPlanFragment extends Fragment {
 
         pager.setAdapter(new MealPlanPagerAdapter(this, weekStart));
 
-        // Tuần hiện tại thì mở sẵn ngày hôm nay, tuần khác thì mở thứ Hai
-        long offset = ChronoUnit.DAYS.between(weekStart, LocalDate.now());
-        int initialIndex = offset >= 0 && offset < 7 ? (int) offset : 0;
+        // Khôi phục ngày đang chọn khi xoay màn hình; tuần mới thì mở hôm nay hoặc thứ Hai
+        int initialIndex;
+        if (selectedDayIndex >= 0 && selectedDayIndex < 7) {
+            initialIndex = selectedDayIndex;
+        } else {
+            long offset = ChronoUnit.DAYS.between(weekStart, LocalDate.now());
+            initialIndex = offset >= 0 && offset < 7 ? (int) offset : 0;
+        }
         pager.setCurrentItem(initialIndex, false);
         highlightDay(initialIndex);
     }
