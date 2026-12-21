@@ -2,12 +2,15 @@ package com.example.cookbook.ui.pantry;
 
 import android.app.DatePickerDialog;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
@@ -24,6 +27,7 @@ import com.google.android.material.textfield.MaterialAutoCompleteTextView;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -36,6 +40,8 @@ public class PantryEditActivity extends AppCompatActivity {
     public static final String EXTRA_PANTRY_ID = "pantry_id";
 
     private static final DateTimeFormatter DISPLAY = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    private static final String STATE_EXPIRY_DATE = "expiry_date";
+    private static final String STATE_NO_EXPIRY = "no_expiry";
 
     private PantryDAO dao;
     private long pantryId = -1;          // -1 = thêm mới
@@ -78,6 +84,9 @@ public class PantryEditActivity extends AppCompatActivity {
 
         findViewById(R.id.btn_pantry_back).setOnClickListener(v -> finish());
         setupNameSuggestions();
+        clearErrorOnEdit(etName, tvErrorName);
+        clearErrorOnEdit(etQuantity, tvErrorQuantity);
+        clearErrorOnEdit(etUnit, tvErrorUnit);
 
         etExpiry.setOnClickListener(v -> {
             if (!switchNoExpiry.isChecked()) {
@@ -96,10 +105,38 @@ public class PantryEditActivity extends AppCompatActivity {
         pantryId = getIntent().getLongExtra(EXTRA_PANTRY_ID, -1);
         if (pantryId > 0) {
             ((TextView) findViewById(R.id.tv_pantry_edit_title)).setText(R.string.pantry_edit_title_edit);
-            loadItem();
-        } else {
+            if (savedInstanceState == null) {
+                loadItem();
+            }
+        }
+        if (savedInstanceState != null) {
+            expiryDate = savedInstanceState.getString(STATE_EXPIRY_DATE);
+            updatingSwitch = true;
+            switchNoExpiry.setChecked(savedInstanceState.getBoolean(STATE_NO_EXPIRY, false));
+            updatingSwitch = false;
+            updateExpiryUi();
+        } else if (pantryId <= 0) {
             updateExpiryUi();
         }
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putString(STATE_EXPIRY_DATE, expiryDate);
+        outState.putBoolean(STATE_NO_EXPIRY, switchNoExpiry.isChecked());
+    }
+
+    private static void clearErrorOnEdit(EditText input, TextView errorView) {
+        input.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int st, int c, int a) { }
+            @Override public void onTextChanged(CharSequence s, int st, int b, int c) { }
+            @Override public void afterTextChanged(Editable s) {
+                if (errorView.getVisibility() == View.VISIBLE) {
+                    setFieldError(input, errorView, false);
+                }
+            }
+        });
     }
 
     /** Gợi ý tên từ bảng Ingredient (dùng chung với công thức của A), chọn gợi ý thì tự điền đơn vị. */
@@ -138,8 +175,9 @@ public class PantryEditActivity extends AppCompatActivity {
     }
 
     private void updateExpiryUi() {
-        boolean noExpiry = expiryDate == null || expiryDate.isEmpty();
-        etExpiry.setText(noExpiry ? "" : LocalDate.parse(expiryDate).format(DISPLAY));
+        LocalDate parsed = parseDateOrNull(expiryDate);
+        boolean noExpiry = parsed == null;
+        etExpiry.setText(noExpiry ? "" : parsed.format(DISPLAY));
         etExpiry.setAlpha(switchNoExpiry.isChecked() ? 0.5f : 1f);
 
         if (noExpiry) {
@@ -148,7 +186,7 @@ public class PantryEditActivity extends AppCompatActivity {
             tvPreviewSub.setText(R.string.pantry_edit_preview_no_expiry_sub);
             return;
         }
-        long days = ChronoUnit.DAYS.between(LocalDate.now(), LocalDate.parse(expiryDate));
+        long days = ChronoUnit.DAYS.between(LocalDate.now(), parsed);
         if (days < 0) {
             setPreviewStyle(R.drawable.pantry_banner_danger_bg, R.color.pantry_danger_text, R.color.pantry_danger_text);
             tvPreviewTitle.setText(getString(R.string.pantry_edit_preview_red_title, -days));
@@ -175,8 +213,8 @@ public class PantryEditActivity extends AppCompatActivity {
     }
 
     private void showDatePicker() {
-        LocalDate d = (expiryDate == null || expiryDate.isEmpty())
-                ? LocalDate.now() : LocalDate.parse(expiryDate);
+        LocalDate parsed = parseDateOrNull(expiryDate);
+        LocalDate d = parsed != null ? parsed : LocalDate.now();
         new DatePickerDialog(this, (view, year, month, day) -> {
             expiryDate = LocalDate.of(year, month + 1, day).toString();
             updatingSwitch = true;
@@ -184,6 +222,15 @@ public class PantryEditActivity extends AppCompatActivity {
             updatingSwitch = false;
             updateExpiryUi();
         }, d.getYear(), d.getMonthValue() - 1, d.getDayOfMonth()).show();
+    }
+
+    private static LocalDate parseDateOrNull(String raw) {
+        if (raw == null || raw.isEmpty()) return null;
+        try {
+            return LocalDate.parse(raw);
+        } catch (DateTimeParseException e) {
+            return null;
+        }
     }
 
     private void save() {
@@ -214,10 +261,11 @@ public class PantryEditActivity extends AppCompatActivity {
         errorView.setVisibility(hasError ? View.VISIBLE : View.GONE);
     }
 
-    /** Trả về 0 nếu nhập sai hoặc để trống. Chấp nhận cả dấu phẩy "0,5". */
+    /** Trả về 0 nếu nhập sai, NaN/Infinity hoặc để trống. Chấp nhận cả dấu phẩy "0,5". */
     private static double parseQuantity(String raw) {
         try {
-            return Double.parseDouble(raw.trim().replace(',', '.'));
+            double value = Double.parseDouble(raw.trim().replace(',', '.'));
+            return Double.isFinite(value) ? value : 0;
         } catch (NumberFormatException e) {
             return 0;
         }

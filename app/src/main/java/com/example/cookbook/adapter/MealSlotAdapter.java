@@ -74,6 +74,7 @@ public class MealSlotAdapter extends RecyclerView.Adapter<MealSlotAdapter.ViewHo
         for (MealPlan meal : dishes) {
             View row = inflater.inflate(R.layout.item_meal_dish, h.llDishes, false);
             ImageView iv = row.findViewById(R.id.iv_dish_image);
+            iv.setClipToOutline(true);
             String path = meal.getImagePath();
             if (path != null && !path.isEmpty()) {
                 iv.setScaleType(ImageView.ScaleType.CENTER_CROP);

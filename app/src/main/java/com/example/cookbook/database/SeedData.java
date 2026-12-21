@@ -15,12 +15,6 @@ import com.example.cookbook.model.PantryItem;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.temporal.TemporalAdjusters;
-import android.database.Cursor;
-import com.example.cookbook.model.MealPlan;
-import com.example.cookbook.model.PantryItem;
-import java.time.DayOfWeek;
-import java.time.LocalDate;
-import java.time.temporal.TemporalAdjusters;
 
 /**
  * [S] Dữ liệu mẫu nạp một lần khi tạo CSDL.

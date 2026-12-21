@@ -161,7 +161,7 @@
             android:clickable="true"
             android:focusable="true"
             android:gravity="center"
-            android:text="−"
+            android:text="@string/meal_pick_minus"
             android:textColor="@color/recipe_text_primary"
             android:textSize="22sp"
             android:textStyle="bold" />
@@ -184,7 +184,7 @@
             android:clickable="true"
             android:focusable="true"
             android:gravity="center"
-            android:text="+"
+            android:text="@string/meal_pick_plus"
             android:textColor="@color/recipe_text_primary"
             android:textSize="22sp"
             android:textStyle="bold" />

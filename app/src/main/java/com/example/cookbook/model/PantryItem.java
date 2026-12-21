@@ -4,6 +4,7 @@ import android.content.ContentValues;
 import android.database.Cursor;
 
 import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.time.temporal.ChronoUnit;
 
 /** [S] Một nguyên liệu đang có trong tủ lạnh (bảng Pantry). */
@@ -51,12 +52,16 @@ public class PantryItem {
     public String getExpiryDate() { return expiryDate; }
     public void setExpiryDate(String expiryDate) { this.expiryDate = expiryDate; }
 
-    /** Số ngày còn lại đến hạn (âm = đã quá hạn). Trả về null nếu không có hạn. */
+    /** Số ngày còn lại đến hạn (âm = đã quá hạn). Trả về null nếu không có hạn hoặc ngày sai định dạng. */
     public Long getDaysLeft() {
         if (expiryDate == null || expiryDate.isEmpty()) {
             return null;
         }
-        return ChronoUnit.DAYS.between(LocalDate.now(), LocalDate.parse(expiryDate));
+        try {
+            return ChronoUnit.DAYS.between(LocalDate.now(), LocalDate.parse(expiryDate));
+        } catch (DateTimeParseException e) {
+            return null;
+        }
     }
 
     public int getStatus() {

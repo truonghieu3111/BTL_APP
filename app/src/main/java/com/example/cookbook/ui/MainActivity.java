@@ -17,7 +17,6 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.example.cookbook.R;
-import com.example.cookbook.ui.recipe.HomeFragment;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -46,6 +45,8 @@ public class MainActivity extends AppCompatActivity {
                     .replace(R.id.fragment_container, f).commit();
             return true;
         });
+        // Chạm lại tab đang mở thì giữ nguyên Fragment (không tải lại mất vị trí cuộn/bộ lọc)
+        nav.setOnItemReselectedListener(item -> { });
 
         if (NotificationHelper.isExpiryNotifEnabled(this)) {
             NotificationHelper.scheduleExpiryCheck(this);

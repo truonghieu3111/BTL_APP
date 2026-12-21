@@ -33,6 +33,7 @@ public class PantryFragment extends Fragment {
     private static final int FILTER_EXPIRING = 1;
     private static final int FILTER_EXPIRED = 2;
     private static final int MENU_SUGGEST = 1;
+    private static final String STATE_FILTER = "filter";
 
     private PantryDAO dao;
     private PantryAdapter adapter;
@@ -86,9 +87,19 @@ public class PantryFragment extends Fragment {
         view.findViewById(R.id.fab_pantry_add).setOnClickListener(v ->
                 startActivity(new Intent(requireContext(), PantryEditActivity.class)));
 
+        if (savedInstanceState != null) {
+            currentFilter = savedInstanceState.getInt(STATE_FILTER, FILTER_ALL);
+        }
+
         chipAll.setOnClickListener(v -> applyFilter(FILTER_ALL));
         chipExpiring.setOnClickListener(v -> applyFilter(FILTER_EXPIRING));
         chipExpired.setOnClickListener(v -> applyFilter(FILTER_EXPIRED));
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putInt(STATE_FILTER, currentFilter);
     }
 
     /** Quay lại từ màn thêm/sửa thì tải lại danh sách. */
@@ -102,9 +113,12 @@ public class PantryFragment extends Fragment {
 
     private void updateBanner() {
         int expiringCount = 0;
+        int expiredCount = 0;
         for (PantryItem item : allItems) {
             if (item.getStatus() == PantryItem.STATUS_YELLOW) {
                 expiringCount++;
+            } else if (item.getStatus() == PantryItem.STATUS_RED) {
+                expiredCount++;
             }
         }
         if (expiringCount > 0) {
@@ -113,6 +127,12 @@ public class PantryFragment extends Fragment {
             tvBannerSub.setTextColor(ContextCompat.getColor(requireContext(), R.color.pantry_warn_text));
             tvBannerTitle.setText(getString(R.string.pantry_banner_expiring_title, expiringCount));
             tvBannerSub.setText(R.string.pantry_banner_expiring_sub);
+        } else if (expiredCount > 0) {
+            layoutBanner.setBackgroundResource(R.drawable.pantry_banner_danger_bg);
+            tvBannerTitle.setTextColor(ContextCompat.getColor(requireContext(), R.color.pantry_danger_text));
+            tvBannerSub.setTextColor(ContextCompat.getColor(requireContext(), R.color.pantry_danger_text));
+            tvBannerTitle.setText(getString(R.string.pantry_banner_expired_title, expiredCount));
+            tvBannerSub.setText(R.string.pantry_banner_expired_sub);
         } else {
             layoutBanner.setBackgroundResource(R.drawable.pantry_banner_ok_bg);
             tvBannerTitle.setTextColor(ContextCompat.getColor(requireContext(), R.color.pantry_ok_text));

@@ -20,7 +20,6 @@
         android:layout_width="64dp"
         android:layout_height="64dp"
         android:background="@drawable/recipe_image_bg"
-        android:clipToOutline="true"
         android:contentDescription="@string/recipe_cd_image"
         android:scaleType="centerCrop"
         tools:src="@drawable/recipe_placeholder" />
